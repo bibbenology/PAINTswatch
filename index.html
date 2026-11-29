@@ -149,7 +149,7 @@
             <span id="knitProgressText" class="text-xs font-bold text-yarn-knit">0%</span>
           </div>
           <p class="text-xs text-yarn-muted leading-relaxed">
-            Pattern is locked. Tap or drag across stitches to check them off (grey out) as you knit.
+            Pattern is locked. Tap a stitch to grey it out, drag to pan, or hold <strong>Ctrl+Click</strong> to drag-check multiple stitches.
           </p>
           <!-- Progress Bar -->
           <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden mt-2.5 border border-yarn-knit/15">
@@ -161,21 +161,21 @@
           </div>
         </div>
 
-        <!-- Scale & Tiling Controls -->
+        <!-- View & Repeat Tiling Controls -->
         <div class="bg-yarn-surface border border-yarn-border rounded-2xl p-4 shadow-sm flex flex-col gap-3.5">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-muted">Scale &amp; Repeat Tiling</h2>
-
-          <!-- Tile Zoom / Scale -->
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <label for="knitScaleRange" class="font-medium text-yarn-ink">Stitch Scale</label>
-              <span id="knitScaleVal" class="font-mono text-yarn-muted">28px</span>
-            </div>
-            <input id="knitScaleRange" type="range" min="10" max="64" value="28"
-              class="w-full accent-yarn-knit cursor-pointer" />
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-muted">View &amp; Repeat Tiling</h2>
+            <button id="btnKnitHomeView" type="button"
+              data-tooltip="Fit Chart to View" data-shortcut="Home"
+              class="flex items-center gap-1 px-2 py-1 rounded-lg border border-yarn-border bg-yarn-bg hover:bg-yarn-border/60 text-[11px] font-semibold text-yarn-ink transition-colors">
+              <svg class="w-3.5 h-3.5 text-yarn-knit" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+              Home View
+            </button>
           </div>
 
-          <!-- Horizontal Repeats -->
+          <!-- Horizontal & Vertical Repeats -->
           <div class="grid grid-cols-2 gap-3">
             <div>
               <div class="flex justify-between text-xs mb-1">
@@ -275,7 +275,7 @@
           </div>
 
           <!-- Primary Tool Buttons -->
-          <div class="grid grid-cols-4 gap-1.5" id="toolButtonGroup">
+          <div class="grid grid-cols-5 gap-1" id="toolButtonGroup">
             <button data-tool="pencil" data-tooltip="Paint Stitch" data-shortcut="B"
               class="tool-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-[11px] font-semibold transition-all bg-yarn-accent text-white border-yarn-accent shadow-sm">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -303,6 +303,13 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" d="M4 4h16v16H4z" />
               </svg>
               Select
+            </button>
+            <button data-tool="pan" data-tooltip="Pan View (or Ctrl+Click)" data-shortcut="H"
+              class="tool-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-[11px] font-semibold transition-all bg-white text-yarn-ink border-yarn-border hover:bg-yarn-bg">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+              </svg>
+              Pan
             </button>
           </div>
 
@@ -401,7 +408,17 @@
 
         <!-- Grid Dimensions, Shift & Presets -->
         <div class="bg-yarn-surface border border-yarn-border rounded-2xl p-4 shadow-sm flex flex-col gap-3">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-muted">Repeat Grid &amp; Patterns</h2>
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-muted">Repeat Grid &amp; Patterns</h2>
+            <button id="btnPaintHomeView" type="button"
+              data-tooltip="Fit Chart to View" data-shortcut="Home"
+              class="flex items-center gap-1 px-2 py-1 rounded-lg border border-yarn-border bg-yarn-bg hover:bg-yarn-border/60 text-[11px] font-semibold text-yarn-ink transition-colors">
+              <svg class="w-3.5 h-3.5 text-yarn-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+              Home View
+            </button>
+          </div>
 
           <!-- Grid Size -->
           <div class="grid grid-cols-2 gap-2">
@@ -421,16 +438,9 @@
             Apply Grid Size
           </button>
 
-          <!-- Paint Mode Zoom & Live Repeat Preview -->
-          <div class="pt-2 border-t border-yarn-border/70 flex flex-col gap-2">
-            <div class="flex justify-between text-xs">
-              <label for="paintScaleRange" class="font-medium text-yarn-ink">Tile Size</label>
-              <span id="paintScaleVal" class="font-mono text-yarn-muted">28px</span>
-            </div>
-            <input id="paintScaleRange" type="range" min="10" max="56" value="28"
-              class="w-full accent-yarn-accent cursor-pointer" />
-
-            <label class="flex items-center justify-between text-xs cursor-pointer mt-1">
+          <!-- Live 2x2 Repeat Preview Toggle -->
+          <div class="pt-2 border-t border-yarn-border/70">
+            <label class="flex items-center justify-between text-xs cursor-pointer">
               <span class="text-yarn-ink font-medium">Live 2×2 Repeat Preview</span>
               <input id="chkPaintRepeatPreview" type="checkbox" class="w-4 h-4 rounded accent-yarn-accent cursor-pointer" />
             </label>
@@ -479,22 +489,43 @@
         <div class="flex items-center gap-2">
           <span id="canvasModePill" class="px-2 py-0.5 rounded-full font-semibold bg-yarn-knit/15 text-yarn-knit">Knit Mode</span>
           <span id="canvasDimInfo" class="text-yarn-muted font-mono">16 sts × 16 rows</span>
+          <span id="canvasZoomBadge" class="px-1.5 py-0.5 rounded bg-white border border-yarn-border font-mono text-[10px] text-yarn-muted">28px</span>
         </div>
-        <div class="flex items-center gap-3 text-yarn-muted">
-          <span id="hoverCoords" class="font-mono text-[11px] min-w-[110px] text-right">Hover a stitch</span>
+        <div class="flex items-center gap-2 text-yarn-muted">
+          <!-- Home View (Fit to Scale) Button -->
+          <button id="btnHomeView" type="button"
+            data-tooltip="Home View (Fit to Scale)" data-shortcut="Home"
+            class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-[11px] font-semibold text-yarn-ink transition-all shadow-xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span>Home</span>
+          </button>
+
+          <!-- Knit Mode: Drag to Grey Out Toggle -->
+          <button id="btnKnitDragCheck" type="button" aria-pressed="false"
+            data-tooltip="Drag to Grey Out Stitches" data-shortcut="Ctrl+Click"
+            class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-[11px] font-semibold text-yarn-ink transition-all shadow-xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Drag to Grey Out</span>
+          </button>
+
+          <span id="hoverCoords" class="font-mono text-[11px] min-w-[105px] text-right">Hover a stitch</span>
         </div>
       </div>
 
       <!-- Scrollable Canvas Container -->
-      <div id="canvasViewport" class="flex-1 overflow-auto p-4 sm:p-8 flex items-center justify-center bg-[radial-gradient(#E2DCD2_1px,transparent_1px)] [background-size:16px_16px] touch-none sm:touch-auto">
-        <div class="relative inline-block shadow-md rounded-lg bg-white p-2 border border-yarn-border">
+      <div id="canvasViewport" class="flex-1 overflow-auto p-4 sm:p-8 flex bg-[radial-gradient(#E2DCD2_1px,transparent_1px)] [background-size:16px_16px] touch-none select-none">
+        <div class="relative inline-block m-auto shadow-md rounded-lg bg-white p-2 border border-yarn-border">
           <canvas id="swatchCanvas" class="block cursor-pointer rounded"></canvas>
         </div>
       </div>
 
       <!-- Canvas Footer Hint -->
       <div class="px-4 py-2 border-t border-yarn-border bg-yarn-bg/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-yarn-muted">
-        <span id="canvasHint">Tip: Click or drag stitches to grey them out as you knit. Rows read bottom-to-top, stitches right-to-left.</span>
+        <span id="canvasHint">Tip: Tap a stitch to grey it out, drag to pan, scroll/pinch to zoom, or Ctrl+Click to drag-grey stitches.</span>
         <span class="font-medium">Auto-saved locally</span>
       </div>
     </section>
@@ -643,7 +674,7 @@
             </div>
           </div>
 
-          <!-- Crop Margins (Super helpful for PDFs with page text) -->
+          <!-- Crop Margins -->
           <div class="bg-yarn-bg/70 border border-yarn-border rounded-xl p-3 flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <span class="font-bold text-yarn-ink">Crop Margins (%)</span>
@@ -719,7 +750,9 @@
     (function () {
       'use strict';
 
-      // PDF.js worker URLs (loaded as a same-origin Blob to prevent cross-origin Worker blocks on GitHub Pages)
+      // ===================================================================
+      // PDF.JS LOADER (Same-Origin Blob Worker + Fallback)
+      // ===================================================================
       const PDFJS_SCRIPT_FALLBACK = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
       const PDFJS_WORKER_URLS = [
         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
@@ -728,10 +761,6 @@
       let pdfWorkerReadyPromise = null;
       let pdfUseDisableWorker = false;
 
-      /**
-       * Ensures PDF.js and a same-origin Blob Web Worker are ready before parsing PDFs.
-       * Falls back to disableWorker mode if worker creation is restricted.
-       */
       function ensurePdfJsReady() {
         if (pdfWorkerReadyPromise) return pdfWorkerReadyPromise;
         pdfWorkerReadyPromise = (async () => {
@@ -748,7 +777,6 @@
             throw new Error('PDF.js library unavailable');
           }
 
-          // Fetch worker script and convert to a same-origin Blob URL so browsers allow Worker execution
           let blobLoaded = false;
           for (const url of PDFJS_WORKER_URLS) {
             try {
@@ -781,6 +809,8 @@
       // ===================================================================
       const STORAGE_KEY = 'paintswatch_state_v1';
       const MAX_HISTORY = 40;
+      const MIN_TILE_SCALE = 8;
+      const MAX_TILE_SCALE = 72;
 
       const PATTERN_LABELS = {
         solid: 'Solid',
@@ -800,9 +830,6 @@
         { name: 'Pine (CC4)', hex: '#2F6F5E', pattern: 'solid', patternHex: '#F4EFE6' },
       ];
 
-      /**
-       * Ensures every palette swatch has valid pattern fields for backward compatibility.
-       */
       function normalizeSwatch(swatch) {
         return {
           name: swatch.name || 'Yarn',
@@ -812,9 +839,6 @@
         };
       }
 
-      /**
-       * Generates inline CSS background styling to preview a yarn's color + pattern in UI swatches.
-       */
       function getSwatchPreviewStyle(swatch) {
         const s = normalizeSwatch(swatch);
         const h = s.hex;
@@ -1046,71 +1070,90 @@
         grid: initial.grid, // [row][col] (row 0 = top, row height-1 = bottom Row 1)
 
         // Knit Mode state
-        knitScale: 28,
+        knitScale: 24,
         repeatX: 2,
         repeatY: 2,
         showRepeatLines: true,
         showNumbers: true,
         syncRepeats: false,
-        checkedStitches: {}, // key: "col,row" (in tiled coordinates or base repeat if synced)
+        knitDragCheckMode: false, // false = tap to toggle + drag to pan; true = drag to grey out
+        checkedStitches: {}, // key: "col,row"
         activeKnitRow: 1, // 1-indexed from bottom
 
         // Paint Mode state
         paintScale: 28,
         paintRepeatPreview: false,
-        activeTool: 'pencil', // 'pencil' | 'fill' | 'eyedropper' | 'select' | 'paste'
+        activeTool: 'pencil', // 'pencil' | 'fill' | 'eyedropper' | 'select' | 'pan' | 'paste'
         activeColorIdx: 2,
         mirrorH: false,
         mirrorV: false,
-
-        // Selection & Clipboard
-        selection: null, // { x1, y1, x2, y2 } normalized
-        clipboard: null, // { width, height, data: number[][] }
+        selection: null, // { x1, y1, x2, y2 }
+        clipboard: null, // 2D array of color indices
         hoverTile: null, // { x, y }
 
-        // History
-        undoStack: [],
-        redoStack: [],
+        // Undo / Redo history
+        history: [],
+        historyIndex: -1,
       };
 
-      // Interaction tracking
-      let isPointerDown = false;
-      let knitDragTargetState = true; // true = checking off, false = unchecking
-      let selectAnchor = null;
-      let paintStrokeModified = false;
-      let pendingConfirmCallback = null;
-
-      // Import modal state
+      // Import modal transient state
       const importState = {
         isPdf: false,
         pdfDoc: null,
         pdfPage: 1,
         pdfNumPages: 1,
         sourceCanvas: document.createElement('canvas'),
+        aspectRatio: 1,
         parsedGrid: null,
         parsedPalette: null,
-        aspectRatio: 1,
         debounceTimer: null,
       };
 
+      // Interaction tracking
+      let isPointerDown = false;
+      let isPanning = false;
+      let isCtrlHeld = false;
+      let panStartX = 0;
+      let panStartY = 0;
+      let panStartScrollLeft = 0;
+      let panStartScrollTop = 0;
+      let panMoved = false;
+      let pendingKnitTapTile = null;
+      let knitDragTargetState = true;
+      let selectAnchor = null;
+      let paintStrokeModified = false;
+      let pendingConfirmCallback = null;
+
+      // Mobile two-finger pinch-to-zoom + pan tracking
+      let isPinching = false;
+      let pinchStartDist = 0;
+      let pinchStartScale = 24;
+      let pinchLastMidX = 0;
+      let pinchLastMidY = 0;
+
       // ===================================================================
-      // DOM ELEMENTS
+      // DOM ELEMENT REFERENCES
       // ===================================================================
       const canvas = document.getElementById('swatchCanvas');
       const ctx = canvas.getContext('2d');
+      const canvasViewport = document.getElementById('canvasViewport');
 
       const btnModeKnit = document.getElementById('btnModeKnit');
       const btnModePaint = document.getElementById('btnModePaint');
+      const btnHomeView = document.getElementById('btnHomeView');
+      const btnKnitHomeView = document.getElementById('btnKnitHomeView');
+      const btnPaintHomeView = document.getElementById('btnPaintHomeView');
+      const btnKnitDragCheck = document.getElementById('btnKnitDragCheck');
+
       const panelKnit = document.getElementById('panelKnit');
       const panelPaint = document.getElementById('panelPaint');
       const canvasModePill = document.getElementById('canvasModePill');
       const canvasDimInfo = document.getElementById('canvasDimInfo');
-      const canvasHint = document.getElementById('canvasHint');
+      const canvasZoomBadge = document.getElementById('canvasZoomBadge');
       const hoverCoords = document.getElementById('hoverCoords');
+      const canvasHint = document.getElementById('canvasHint');
 
-      // Knit controls
-      const knitScaleRange = document.getElementById('knitScaleRange');
-      const knitScaleVal = document.getElementById('knitScaleVal');
+      // Knit Mode controls
       const knitRepeatX = document.getElementById('knitRepeatX');
       const knitRepeatXVal = document.getElementById('knitRepeatXVal');
       const knitRepeatY = document.getElementById('knitRepeatY');
@@ -1125,7 +1168,7 @@
       const activeRowBadge = document.getElementById('activeRowBadge');
       const knitLegendList = document.getElementById('knitLegendList');
 
-      // Paint controls
+      // Paint Mode controls
       const paletteList = document.getElementById('paletteList');
       const activeYarnNameLabel = document.getElementById('activeYarnNameLabel');
       const activeYarnBaseColor = document.getElementById('activeYarnBaseColor');
@@ -1134,8 +1177,6 @@
       const activeYarnPatternType = document.getElementById('activeYarnPatternType');
       const inputGridW = document.getElementById('inputGridW');
       const inputGridH = document.getElementById('inputGridH');
-      const paintScaleRange = document.getElementById('paintScaleRange');
-      const paintScaleVal = document.getElementById('paintScaleVal');
       const chkPaintRepeatPreview = document.getElementById('chkPaintRepeatPreview');
       const btnUndo = document.getElementById('btnUndo');
       const btnRedo = document.getElementById('btnRedo');
@@ -1146,55 +1187,114 @@
       const btnMirrorH = document.getElementById('btnMirrorH');
       const btnMirrorV = document.getElementById('btnMirrorV');
 
+      // Confirm modal
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmTitle = document.getElementById('confirmTitle');
+      const confirmMessage = document.getElementById('confirmMessage');
+
       // ===================================================================
-      // UTILITIES: TOAST & CUSTOM CONFIRM MODAL
+      // UTILITIES: TOASTS, CONFIRM DIALOG, CLONING, STORAGE, HISTORY
       // ===================================================================
       function showToast(message, type = 'info') {
         const container = document.getElementById('toastContainer');
-        const el = document.createElement('div');
-        const bg =
+        const toast = document.createElement('div');
+        const bgClass =
           type === 'error'
-            ? 'bg-red-700 text-white'
+            ? 'bg-red-600 text-white'
             : type === 'success'
             ? 'bg-yarn-knit text-white'
             : 'bg-yarn-ink text-white';
-        el.className = `${bg} px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium transition-all duration-300 opacity-0 translate-y-2 pointer-events-auto`;
-        el.textContent = message;
-        container.appendChild(el);
+        toast.className = `${bgClass} px-3.5 py-2 rounded-xl shadow-lg text-xs font-medium pointer-events-auto transition-all duration-200 translate-y-2 opacity-0`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
         requestAnimationFrame(() => {
-          el.classList.remove('opacity-0', 'translate-y-2');
+          toast.classList.remove('translate-y-2', 'opacity-0');
         });
+
         setTimeout(() => {
-          el.classList.add('opacity-0', 'translate-y-2');
-          setTimeout(() => el.remove(), 300);
-        }, 2800);
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 220);
+        }, 2600);
       }
 
       function showConfirm(title, message, onConfirm) {
-        document.getElementById('confirmTitle').textContent = title;
-        document.getElementById('confirmMessage').textContent = message;
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = message;
         pendingConfirmCallback = onConfirm;
-        const modal = document.getElementById('confirmModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
       }
 
       function closeConfirm() {
-        const modal = document.getElementById('confirmModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
         pendingConfirmCallback = null;
       }
 
       document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
       document.getElementById('btnConfirmOk').addEventListener('click', () => {
-        if (pendingConfirmCallback) pendingConfirmCallback();
+        const cb = pendingConfirmCallback;
         closeConfirm();
+        if (cb) cb();
       });
 
-      // ===================================================================
-      // LOCAL STORAGE PERSISTENCE
-      // ===================================================================
+      function cloneGrid(g) {
+        return g.map(row => row.slice());
+      }
+
+      function snapshotPattern() {
+        return {
+          width: state.width,
+          height: state.height,
+          palette: state.palette.map(c => ({ ...c })),
+          grid: cloneGrid(state.grid),
+        };
+      }
+
+      function pushHistory() {
+        if (state.historyIndex < state.history.length - 1) {
+          state.history = state.history.slice(0, state.historyIndex + 1);
+        }
+        state.history.push(snapshotPattern());
+        if (state.history.length > MAX_HISTORY) {
+          state.history.shift();
+        }
+        state.historyIndex = state.history.length - 1;
+        updateHistoryButtons();
+      }
+
+      function restoreSnapshot(snap) {
+        state.width = snap.width;
+        state.height = snap.height;
+        state.palette = snap.palette.map(normalizeSwatch);
+        state.grid = cloneGrid(snap.grid);
+        state.activeColorIdx = Math.min(state.activeColorIdx, state.palette.length - 1);
+        state.selection = null;
+        syncUI();
+        renderCanvas();
+        saveToStorage();
+      }
+
+      function undo() {
+        if (state.historyIndex <= 0) return;
+        state.historyIndex--;
+        restoreSnapshot(state.history[state.historyIndex]);
+        updateHistoryButtons();
+      }
+
+      function redo() {
+        if (state.historyIndex >= state.history.length - 1) return;
+        state.historyIndex++;
+        restoreSnapshot(state.history[state.historyIndex]);
+        updateHistoryButtons();
+      }
+
+      function updateHistoryButtons() {
+        btnUndo.disabled = state.historyIndex <= 0;
+        btnRedo.disabled = state.historyIndex >= state.history.length - 1;
+      }
+
       function saveToStorage() {
         try {
           const payload = {
@@ -1208,114 +1308,81 @@
             repeatY: state.repeatY,
             knitScale: state.knitScale,
             paintScale: state.paintScale,
+            showRepeatLines: state.showRepeatLines,
+            showNumbers: state.showNumbers,
+            syncRepeats: state.syncRepeats,
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (err) {
-          console.warn('Could not save to localStorage:', err);
+          // Ignore storage quota or private browsing errors
         }
       }
 
       function loadFromStorage() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const data = JSON.parse(raw);
-          if (data && Array.isArray(data.grid) && Array.isArray(data.palette) && data.palette.length > 0) {
-            state.width = data.width || data.grid[0].length;
-            state.height = data.height || data.grid.length;
-            state.palette = data.palette.map(normalizeSwatch);
-            state.grid = data.grid;
-            state.checkedStitches = data.checkedStitches || {};
-            state.activeKnitRow = data.activeKnitRow || 1;
-            state.repeatX = data.repeatX || 2;
-            state.repeatY = data.repeatY || 2;
-            state.knitScale = data.knitScale || 28;
-            state.paintScale = data.paintScale || 28;
+          if (!raw) {
+            pushHistory();
+            return false;
+          }
+          const saved = JSON.parse(raw);
+          if (Array.isArray(saved.grid) && Array.isArray(saved.palette) && saved.grid.length > 0) {
+            state.width = saved.width || saved.grid[0].length;
+            state.height = saved.height || saved.grid.length;
+            state.palette = saved.palette.map(normalizeSwatch);
+            state.grid = saved.grid;
+            state.checkedStitches = saved.checkedStitches || {};
+            state.activeKnitRow = saved.activeKnitRow || 1;
+            state.repeatX = Math.max(1, Math.min(6, saved.repeatX || 2));
+            state.repeatY = Math.max(1, Math.min(6, saved.repeatY || 2));
+            if (typeof saved.knitScale === 'number') state.knitScale = clampScale(saved.knitScale);
+            if (typeof saved.paintScale === 'number') state.paintScale = clampScale(saved.paintScale);
+            if (typeof saved.showRepeatLines === 'boolean') state.showRepeatLines = saved.showRepeatLines;
+            if (typeof saved.showNumbers === 'boolean') state.showNumbers = saved.showNumbers;
+            if (typeof saved.syncRepeats === 'boolean') state.syncRepeats = saved.syncRepeats;
+            pushHistory();
+            return true;
           }
         } catch (err) {
           console.warn('Could not load saved state:', err);
         }
+        pushHistory();
+        return false;
       }
 
-      // ===================================================================
-      // HISTORY (UNDO / REDO)
-      // ===================================================================
-      function cloneGrid(grid) {
-        return grid.map(row => row.slice());
+      function clampScale(val) {
+        return Math.max(MIN_TILE_SCALE, Math.min(MAX_TILE_SCALE, Math.round(val)));
       }
 
-      function pushHistory() {
-        state.undoStack.push({
-          width: state.width,
-          height: state.height,
-          grid: cloneGrid(state.grid),
-          palette: state.palette.map(c => ({ ...c })),
-        });
-        if (state.undoStack.length > MAX_HISTORY) {
-          state.undoStack.shift();
+      function getCurrentScale() {
+        return state.mode === 'knit' ? state.knitScale : state.paintScale;
+      }
+
+      function setCurrentScale(val) {
+        const clamped = clampScale(val);
+        if (state.mode === 'knit') {
+          state.knitScale = clamped;
+        } else {
+          state.paintScale = clamped;
         }
-        state.redoStack = [];
-        updateHistoryButtons();
-      }
-
-      function undo() {
-        if (state.undoStack.length === 0) return;
-        state.redoStack.push({
-          width: state.width,
-          height: state.height,
-          grid: cloneGrid(state.grid),
-          palette: state.palette.map(c => ({ ...c })),
-        });
-        const prev = state.undoStack.pop();
-        state.width = prev.width;
-        state.height = prev.height;
-        state.grid = prev.grid;
-        state.palette = prev.palette;
-        state.activeColorIdx = Math.min(state.activeColorIdx, state.palette.length - 1);
-        syncUI();
-        renderCanvas();
-        saveToStorage();
-      }
-
-      function redo() {
-        if (state.redoStack.length === 0) return;
-        state.undoStack.push({
-          width: state.width,
-          height: state.height,
-          grid: cloneGrid(state.grid),
-          palette: state.palette.map(c => ({ ...c })),
-        });
-        const next = state.redoStack.pop();
-        state.width = next.width;
-        state.height = next.height;
-        state.grid = next.grid;
-        state.palette = next.palette;
-        state.activeColorIdx = Math.min(state.activeColorIdx, state.palette.length - 1);
-        syncUI();
-        renderCanvas();
-        saveToStorage();
-      }
-
-      function updateHistoryButtons() {
-        btnUndo.disabled = state.undoStack.length === 0;
-        btnRedo.disabled = state.redoStack.length === 0;
+        canvasZoomBadge.textContent = `${clamped}px`;
+        return clamped;
       }
 
       // ===================================================================
-      // CANVAS GEOMETRY & RENDERING
+      // CANVAS METRICS, FIT-TO-VIEW (HOME) & RENDERING
       // ===================================================================
       function getCanvasMetrics() {
         const isKnit = state.mode === 'knit';
         const tileSize = isKnit ? state.knitScale : state.paintScale;
-        const repX = isKnit ? state.repeatX : (state.paintRepeatPreview ? 2 : 1);
-        const repY = isKnit ? state.repeatY : (state.paintRepeatPreview ? 2 : 1);
+        const repX = isKnit ? state.repeatX : state.paintRepeatPreview ? 2 : 1;
+        const repY = isKnit ? state.repeatY : state.paintRepeatPreview ? 2 : 1;
         const totalCols = state.width * repX;
         const totalRows = state.height * repY;
         const showNums = isKnit ? state.showNumbers : true;
-        const marginRight = showNums ? Math.max(28, Math.min(40, tileSize * 1.3)) : 0;
-        const marginBottom = showNums ? Math.max(22, Math.min(32, tileSize * 1.1)) : 0;
+        const marginRight = showNums ? 34 : 0;
+        const marginBottom = showNums ? 24 : 0;
         return {
-          isKnit,
           tileSize,
           repX,
           repY,
@@ -1324,220 +1391,240 @@
           showNums,
           marginRight,
           marginBottom,
-          gridWidthPx: totalCols * tileSize,
-          gridHeightPx: totalRows * tileSize,
+          gridW: totalCols * tileSize,
+          gridH: totalRows * tileSize,
+          canvasW: totalCols * tileSize + marginRight,
+          canvasH: totalRows * tileSize + marginBottom,
         };
       }
 
-      function isTileChecked(col, row) {
-        if (state.syncRepeats) {
-          const bx = col % state.width;
-          const by = row % state.height;
-          return !!state.checkedStitches[`${bx},${by}`];
+      /**
+       * Home View: automatically fits the entire chart (with repeats & numbers)
+       * cleanly inside the visible canvas viewport.
+       */
+      function fitToView(showFeedback = false) {
+        const m = getCanvasMetrics();
+        const availW = Math.max(160, canvasViewport.clientWidth - 72 - m.marginRight);
+        const availH = Math.max(160, canvasViewport.clientHeight - 72 - m.marginBottom);
+        const fitW = Math.floor(availW / Math.max(1, m.totalCols));
+        const fitH = Math.floor(availH / Math.max(1, m.totalRows));
+        const bestScale = clampScale(Math.min(fitW, fitH, 56));
+        setCurrentScale(bestScale);
+        renderCanvas();
+        canvasViewport.scrollLeft = 0;
+        canvasViewport.scrollTop = 0;
+        saveToStorage();
+        if (showFeedback) {
+          showToast(`Fit to view (${bestScale}px tiles)`);
         }
-        return !!state.checkedStitches[`${col},${row}`];
       }
 
-      function setTileChecked(col, row, val) {
-        const key = state.syncRepeats
-          ? `${col % state.width},${row % state.height}`
-          : `${col},${row}`;
-        if (val) {
+      function getCheckKey(col, row) {
+        if (state.syncRepeats) {
+          return `${col % state.width},${row % state.height}`;
+        }
+        return `${col},${row}`;
+      }
+
+      function isStitchChecked(col, row) {
+        return Boolean(state.checkedStitches[getCheckKey(col, row)]);
+      }
+
+      function setStitchChecked(col, row, checked) {
+        const key = getCheckKey(col, row);
+        if (checked) {
           state.checkedStitches[key] = true;
         } else {
           delete state.checkedStitches[key];
         }
       }
 
-      /**
-       * Draws the entire knitting chart canvas with crisp HiDPI scaling.
-       */
       function renderCanvas() {
         const m = getCanvasMetrics();
-        const dpr = window.devicePixelRatio || 1;
-        const cssW = m.gridWidthPx + m.marginRight;
-        const cssH = m.gridHeightPx + m.marginBottom;
+        const isKnit = state.mode === 'knit';
 
-        canvas.style.width = `${cssW}px`;
-        canvas.style.height = `${cssH}px`;
-        canvas.width = Math.round(cssW * dpr);
-        canvas.height = Math.round(cssH * dpr);
+        canvas.width = m.canvasW;
+        canvas.height = m.canvasH;
+        canvas.style.width = `${m.canvasW}px`;
+        canvas.style.height = `${m.canvasH}px`;
 
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, cssW, cssH);
+        canvasZoomBadge.textContent = `${m.tileSize}px`;
+        canvasDimInfo.textContent =
+          m.repX > 1 || m.repY > 1
+            ? `${state.width}×${state.height} repeat (${m.totalCols} sts × ${m.totalRows} rows)`
+            : `${state.width} sts × ${state.height} rows`;
 
-        // Background for coordinate margins
+        ctx.clearRect(0, 0, m.canvasW, m.canvasH);
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, cssW, cssH);
+        ctx.fillRect(0, 0, m.canvasW, m.canvasH);
 
-        // 1. Draw all square tiles
+        // 1. Draw all stitch tiles
         for (let r = 0; r < m.totalRows; r++) {
           const baseR = r % state.height;
           for (let c = 0; c < m.totalCols; c++) {
             const baseC = c % state.width;
-            const colorIdx = state.grid[baseR][baseC] ?? 0;
+            const colorIdx = state.grid[baseR]?.[baseC] ?? 0;
             const swatch = state.palette[colorIdx] || state.palette[0];
-
             const x = c * m.tileSize;
             const y = r * m.tileSize;
 
-            // Fill base stitch color + optional yarn pattern
             drawTileFill(ctx, x, y, m.tileSize, swatch);
 
-            // Knit Mode: Grey out checked-off tiles
-            if (m.isKnit && isTileChecked(c, r)) {
-              // Muted neutral wash to grey out tile
-              ctx.fillStyle = 'rgba(135, 132, 126, 0.72)';
+            // In Knit Mode, grey out checked stitches cleanly
+            if (isKnit && isStitchChecked(c, r)) {
+              ctx.fillStyle = 'rgba(218, 215, 210, 0.80)';
               ctx.fillRect(x, y, m.tileSize, m.tileSize);
-
-              // Subtle diagonal check slash if tile is large enough
               if (m.tileSize >= 14) {
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-                ctx.lineWidth = Math.max(1, m.tileSize * 0.08);
+                ctx.strokeStyle = 'rgba(110, 103, 95, 0.45)';
+                ctx.lineWidth = 1.25;
                 ctx.beginPath();
-                const pad = m.tileSize * 0.25;
-                ctx.moveTo(x + pad, y + m.tileSize - pad);
-                ctx.lineTo(x + m.tileSize - pad, y + pad);
+                ctx.moveTo(x + 3, y + m.tileSize - 3);
+                ctx.lineTo(x + m.tileSize - 3, y + 3);
                 ctx.stroke();
               }
             }
+
+            // In Paint Mode with 2x2 repeat preview, dim the outer repeats slightly
+            if (!isKnit && state.paintRepeatPreview && (c >= state.width || r >= state.height)) {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+              ctx.fillRect(x, y, m.tileSize, m.tileSize);
+            }
           }
         }
 
-        // 2. Active Knit Row highlight band (in Knit Mode)
-        if (m.isKnit) {
-          const activeRowIndexFromTop = m.totalRows - state.activeKnitRow;
-          if (activeRowIndexFromTop >= 0 && activeRowIndexFromTop < m.totalRows) {
-            const ry = activeRowIndexFromTop * m.tileSize;
-            ctx.strokeStyle = '#2F6F5E';
-            ctx.lineWidth = 2.5;
-            ctx.strokeRect(1, ry + 1, m.gridWidthPx - 2, m.tileSize - 2);
-          }
-        }
-
-        // 3. Tile Grid Lines
-        ctx.strokeStyle = 'rgba(38, 35, 32, 0.16)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (let c = 0; c <= m.totalCols; c++) {
-          const x = Math.round(c * m.tileSize) + 0.5;
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, m.gridHeightPx);
-        }
-        for (let r = 0; r <= m.totalRows; r++) {
-          const y = Math.round(r * m.tileSize) + 0.5;
-          ctx.moveTo(0, y);
-          ctx.lineTo(m.gridWidthPx, y);
-        }
-        ctx.stroke();
-
-        // 4. Repeat Boundary Lines (when tiled > 1x1)
-        if ((m.repX > 1 || m.repY > 1) && (m.isKnit ? state.showRepeatLines : true)) {
-          ctx.strokeStyle = m.isKnit ? 'rgba(47, 111, 94, 0.65)' : 'rgba(194, 89, 63, 0.75)';
-          ctx.lineWidth = 2;
-          ctx.setLineDash(m.isKnit ? [] : [5, 4]);
+        // 2. Grid lines
+        if (m.tileSize >= 10) {
+          ctx.strokeStyle = 'rgba(38, 35, 32, 0.14)';
+          ctx.lineWidth = 1;
           ctx.beginPath();
+          for (let c = 0; c <= m.totalCols; c++) {
+            const x = c * m.tileSize + 0.5;
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, m.gridH);
+          }
+          for (let r = 0; r <= m.totalRows; r++) {
+            const y = r * m.tileSize + 0.5;
+            ctx.moveTo(0, y);
+            ctx.lineTo(m.gridW, y);
+          }
+          ctx.stroke();
+        }
+
+        // 3. Repeat boundary borders
+        const drawRepBorders = (isKnit && state.showRepeatLines) || (!isKnit && state.paintRepeatPreview);
+        if (drawRepBorders && (m.repX > 1 || m.repY > 1)) {
+          ctx.strokeStyle = isKnit ? 'rgba(47, 111, 94, 0.75)' : 'rgba(194, 89, 63, 0.8)';
+          ctx.lineWidth = 2;
           for (let rx = 1; rx < m.repX; rx++) {
             const x = rx * state.width * m.tileSize;
+            ctx.beginPath();
             ctx.moveTo(x, 0);
-            ctx.lineTo(x, m.gridHeightPx);
+            ctx.lineTo(x, m.gridH);
+            ctx.stroke();
           }
           for (let ry = 1; ry < m.repY; ry++) {
             const y = ry * state.height * m.tileSize;
+            ctx.beginPath();
             ctx.moveTo(0, y);
-            ctx.lineTo(m.gridWidthPx, y);
+            ctx.lineTo(m.gridW, y);
+            ctx.stroke();
           }
-          ctx.stroke();
-          ctx.setLineDash([]);
         }
 
-        // 5. Outer Chart Border
-        ctx.strokeStyle = 'rgba(38, 35, 32, 0.45)';
+        // Outer border around grid
+        ctx.strokeStyle = '#262320';
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(0.5, 0.5, m.gridWidthPx - 1, m.gridHeightPx - 1);
+        ctx.strokeRect(0.75, 0.75, m.gridW - 1.5, m.gridH - 1.5);
 
-        // 6. Knitting Chart Coordinates (Rows: bottom=1 on right; Stitches: right=1 on bottom)
+        // 4. Knit Mode Active Row Highlight (1-indexed from bottom)
+        if (isKnit) {
+          const clampedRow = Math.max(1, Math.min(m.totalRows, state.activeKnitRow));
+          const rowIdxFromTop = m.totalRows - clampedRow;
+          const ry = rowIdxFromTop * m.tileSize;
+          ctx.strokeStyle = '#2F6F5E';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(1, ry + 1, m.gridW - 2, m.tileSize - 2);
+        }
+
+        // 5. Chart Numbers (Rows bottom-to-top on right, Stitches right-to-left on bottom)
         if (m.showNums) {
-          const fontSize = Math.max(9, Math.min(12, Math.floor(m.tileSize * 0.46)));
-          ctx.font = `600 ${fontSize}px Inter, sans-serif`;
           ctx.fillStyle = '#6E675F';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-
+          const fontSize = Math.max(9, Math.min(11, Math.floor(m.tileSize * 0.48)));
+          ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
           const step = m.tileSize < 16 ? 5 : m.tileSize < 22 ? 2 : 1;
 
-          // Row numbers on the right side (knitting charts read bottom-to-top)
+          // Row numbers on right
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
           for (let r = 0; r < m.totalRows; r++) {
-            const knitRowNum = m.totalRows - r;
-            if (knitRowNum === 1 || knitRowNum % step === 0 || (m.isKnit && knitRowNum === state.activeKnitRow)) {
-              const y = r * m.tileSize + m.tileSize / 2;
-              const isActive = m.isKnit && knitRowNum === state.activeKnitRow;
-              ctx.fillStyle = isActive ? '#2F6F5E' : '#6E675F';
-              ctx.fillText(String(knitRowNum), m.gridWidthPx + m.marginRight / 2, y);
+            const rowNum = m.totalRows - r;
+            if (rowNum === 1 || rowNum % step === 0 || rowNum === m.totalRows) {
+              const isAct = isKnit && rowNum === state.activeKnitRow;
+              ctx.fillStyle = isAct ? '#2F6F5E' : '#6E675F';
+              ctx.fillText(String(rowNum), m.gridW + 6, r * m.tileSize + m.tileSize / 2);
             }
           }
 
-          // Stitch numbers along the bottom (knitting charts read right-to-left)
+          // Stitch numbers along bottom (knitting charts read right-to-left)
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
           ctx.fillStyle = '#6E675F';
           for (let c = 0; c < m.totalCols; c++) {
-            const knitStitchNum = m.totalCols - c;
-            if (knitStitchNum === 1 || knitStitchNum % step === 0) {
-              const x = c * m.tileSize + m.tileSize / 2;
-              ctx.fillText(String(knitStitchNum), x, m.gridHeightPx + m.marginBottom / 2);
+            const stNum = m.totalCols - c;
+            if (stNum === 1 || stNum % step === 0 || stNum === m.totalCols) {
+              ctx.fillText(String(stNum), c * m.tileSize + m.tileSize / 2, m.gridH + 6);
             }
           }
         }
 
-        // 7. Paint Mode Overlays: Selection Box & Floating Paste Preview
-        if (!m.isKnit) {
+        // 6. Paint Mode overlays: Selection box, Paste ghost preview, Hover highlight
+        if (!isKnit) {
           if (state.selection) {
-            const sel = state.selection;
-            const sx = sel.x1 * m.tileSize;
-            const sy = sel.y1 * m.tileSize;
-            const sw = (sel.x2 - sel.x1 + 1) * m.tileSize;
-            const sh = (sel.y2 - sel.y1 + 1) * m.tileSize;
+            const x1 = Math.min(state.selection.x1, state.selection.x2);
+            const y1 = Math.min(state.selection.y1, state.selection.y2);
+            const x2 = Math.max(state.selection.x1, state.selection.x2);
+            const y2 = Math.max(state.selection.y1, state.selection.y2);
+            const sx = x1 * m.tileSize;
+            const sy = y1 * m.tileSize;
+            const sw = (x2 - x1 + 1) * m.tileSize;
+            const sh = (y2 - y1 + 1) * m.tileSize;
 
             ctx.fillStyle = 'rgba(194, 89, 63, 0.14)';
             ctx.fillRect(sx, sy, sw, sh);
-            ctx.strokeStyle = '#C2593F';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([5, 3]);
-            ctx.strokeRect(sx + 1, sy + 1, sw - 2, sh - 2);
-            ctx.setLineDash([]);
-          }
-
-          // Paste floating ghost preview
-          if (state.activeTool === 'paste' && state.clipboard && state.hoverTile) {
-            const baseX = state.hoverTile.x % state.width;
-            const baseY = state.hoverTile.y % state.height;
             ctx.save();
-            ctx.globalAlpha = 0.75;
-            for (let r = 0; r < state.clipboard.height; r++) {
-              for (let c = 0; c < state.clipboard.width; c++) {
-                const tx = baseX + c;
-                const ty = baseY + r;
-                if (tx < state.width && ty < state.height) {
-                  const ci = state.clipboard.data[r][c];
-                  drawTileFill(ctx, tx * m.tileSize, ty * m.tileSize, m.tileSize, state.palette[ci] || state.palette[0]);
-                }
-              }
-            }
+            ctx.setLineDash([5, 3]);
             ctx.strokeStyle = '#C2593F';
             ctx.lineWidth = 2;
-            ctx.strokeRect(
-              baseX * m.tileSize,
-              baseY * m.tileSize,
-              Math.min(state.clipboard.width, state.width - baseX) * m.tileSize,
-              Math.min(state.clipboard.height, state.height - baseY) * m.tileSize
-            );
+            ctx.strokeRect(sx + 1, sy + 1, sw - 2, sh - 2);
             ctx.restore();
           }
 
-          // Subtle hover highlight
-          if (state.hoverTile && state.activeTool !== 'paste') {
+          if (state.activeTool === 'paste' && state.clipboard && state.hoverTile) {
+            const { x: hx, y: hy } = state.hoverTile;
+            const clipH = state.clipboard.length;
+            const clipW = state.clipboard[0].length;
+            ctx.save();
+            ctx.globalAlpha = 0.72;
+            for (let r = 0; r < clipH; r++) {
+              for (let c = 0; c < clipW; c++) {
+                const tx = hx + c;
+                const ty = hy + r;
+                if (tx >= 0 && tx < state.width && ty >= 0 && ty < state.height) {
+                  const sw = state.palette[state.clipboard[r][c]] || state.palette[0];
+                  drawTileFill(ctx, tx * m.tileSize, ty * m.tileSize, m.tileSize, sw);
+                }
+              }
+            }
+            ctx.restore();
+            ctx.strokeStyle = '#C2593F';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(hx * m.tileSize, hy * m.tileSize, clipW * m.tileSize, clipH * m.tileSize);
+          }
+
+          if (state.hoverTile && state.activeTool !== 'paste' && state.activeTool !== 'pan' && !isPanning && !isCtrlHeld) {
             const hx = state.hoverTile.x * m.tileSize;
             const hy = state.hoverTile.y * m.tileSize;
-            ctx.strokeStyle = 'rgba(38, 35, 32, 0.6)';
+            ctx.strokeStyle = 'rgba(38, 35, 32, 0.65)';
             ctx.lineWidth = 2;
             ctx.strokeRect(hx + 1, hy + 1, m.tileSize - 2, m.tileSize - 2);
           }
@@ -1547,207 +1634,451 @@
       }
 
       // ===================================================================
-      // POINTER / TOUCH INTERACTION ON CANVAS
+      // POINTER, PANNING, SCROLL ZOOM & MOBILE PINCH ZOOM
       // ===================================================================
-      function getTileFromEvent(e) {
-        const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const m = getCanvasMetrics();
-        const x = Math.floor((clientX - rect.left) / m.tileSize);
-        const y = Math.floor((clientY - rect.top) / m.tileSize);
-        if (x < 0 || y < 0 || x >= m.totalCols || y >= m.totalRows) return null;
-        return { x, y, m };
+      function isPaintPanActive(e) {
+        return state.mode === 'paint' && (state.activeTool === 'pan' || Boolean(e && e.ctrlKey));
       }
 
-      function paintTileWithSymmetry(col, row, colorIdx) {
-        const bx = col % state.width;
-        const by = row % state.height;
-        const coords = [[bx, by]];
-        if (state.mirrorH) coords.push([state.width - 1 - bx, by]);
-        if (state.mirrorV) coords.push([bx, state.height - 1 - by]);
-        if (state.mirrorH && state.mirrorV) coords.push([state.width - 1 - bx, state.height - 1 - by]);
-
-        let changed = false;
-        for (const [cx, cy] of coords) {
-          if (state.grid[cy][cx] !== colorIdx) {
-            state.grid[cy][cx] = colorIdx;
-            changed = true;
-          }
-        }
-        return changed;
+      function isKnitDragCheckActive(e) {
+        return state.mode === 'knit' && (state.knitDragCheckMode || Boolean(e && e.ctrlKey));
       }
 
-      function floodFill(startX, startY, newColorIdx) {
-        const bx = startX % state.width;
-        const by = startY % state.height;
-        const targetColor = state.grid[by][bx];
-        if (targetColor === newColorIdx) return;
-
-        pushHistory();
-        const queue = [[bx, by]];
-        const visited = new Set([`${bx},${by}`]);
-
-        while (queue.length > 0) {
-          const [cx, cy] = queue.shift();
-          state.grid[cy][cx] = newColorIdx;
-
-          const neighbors = [
-            [cx + 1, cy],
-            [cx - 1, cy],
-            [cx, cy + 1],
-            [cx, cy - 1],
-          ];
-          for (const [nx, ny] of neighbors) {
-            if (nx >= 0 && nx < state.width && ny >= 0 && ny < state.height) {
-              const key = `${nx},${ny}`;
-              if (!visited.has(key) && state.grid[ny][nx] === targetColor) {
-                visited.add(key);
-                queue.push([nx, ny]);
-              }
-            }
+      function updateCanvasCursor() {
+        if (isPanning) {
+          canvas.style.cursor = 'grabbing';
+          canvasViewport.style.cursor = 'grabbing';
+          return;
+        }
+        if (state.mode === 'knit') {
+          if (state.knitDragCheckMode || isCtrlHeld) {
+            canvas.style.cursor = 'crosshair';
+            canvasViewport.style.cursor = '';
+          } else {
+            canvas.style.cursor = 'grab';
+            canvasViewport.style.cursor = 'grab';
+          }
+        } else {
+          if (state.activeTool === 'pan' || isCtrlHeld) {
+            canvas.style.cursor = 'grab';
+            canvasViewport.style.cursor = 'grab';
+          } else if (state.activeTool === 'eyedropper') {
+            canvas.style.cursor = 'copy';
+            canvasViewport.style.cursor = '';
+          } else {
+            canvas.style.cursor = 'crosshair';
+            canvasViewport.style.cursor = '';
           }
         }
+      }
+
+      function updateKnitDragCheckUI() {
+        btnKnitDragCheck.setAttribute('aria-pressed', String(state.knitDragCheckMode));
+        if (state.knitDragCheckMode) {
+          btnKnitDragCheck.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-yarn-knit bg-yarn-knit text-white text-[11px] font-semibold transition-all shadow-sm';
+        } else {
+          btnKnitDragCheck.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-[11px] font-semibold text-yarn-ink transition-all shadow-xs';
+        }
+        updateCanvasCursor();
+      }
+
+      function startPanning(e, tapCandidate = null) {
+        const pt = e.touches ? e.touches[0] : e;
+        if (!pt) return;
+        isPanning = true;
+        panMoved = false;
+        pendingKnitTapTile = tapCandidate;
+        panStartX = pt.clientX;
+        panStartY = pt.clientY;
+        panStartScrollLeft = canvasViewport.scrollLeft;
+        panStartScrollTop = canvasViewport.scrollTop;
+        if (e.cancelable) e.preventDefault();
+        updateCanvasCursor();
+      }
+
+      function movePanning(e) {
+        if (!isPanning) return;
+        const pt = e.touches ? e.touches[0] : e;
+        if (!pt) return;
+        if (e.cancelable) e.preventDefault();
+        const dx = pt.clientX - panStartX;
+        const dy = pt.clientY - panStartY;
+        if (Math.hypot(dx, dy) > 4) {
+          panMoved = true;
+          pendingKnitTapTile = null;
+        }
+        canvasViewport.scrollLeft = panStartScrollLeft - dx;
+        canvasViewport.scrollTop = panStartScrollTop - dy;
+      }
+
+      function stopPanning() {
+        if (!isPanning) return;
+        const tapTile = !panMoved ? pendingKnitTapTile : null;
+        isPanning = false;
+        panMoved = false;
+        pendingKnitTapTile = null;
+        updateCanvasCursor();
+
+        // In Knit Mode default pan/tap mode, a stationary click/tap toggles that stitch
+        if (tapTile && state.mode === 'knit') {
+          const nextChecked = !isStitchChecked(tapTile.x, tapTile.y);
+          setStitchChecked(tapTile.x, tapTile.y, nextChecked);
+          renderCanvas();
+          saveToStorage();
+        }
+      }
+
+      /**
+       * Zooms the chart toward a viewport focal point (clientX, clientY)
+       * so the stitch under the cursor or pinch midpoint stays anchored.
+       */
+      function zoomAtClientPoint(newScale, clientX, clientY) {
+        const oldScale = getCurrentScale();
+        const clamped = clampScale(newScale);
+        if (clamped === oldScale) return;
+
+        const vpRect = canvasViewport.getBoundingClientRect();
+        const cRect = canvas.getBoundingClientRect();
+        const relX = clientX - cRect.left;
+        const relY = clientY - cRect.top;
+        const ratio = clamped / oldScale;
+
+        setCurrentScale(clamped);
         renderCanvas();
+
+        const newCRect = canvas.getBoundingClientRect();
+        const targetScreenX = newCRect.left + relX * ratio;
+        const targetScreenY = newCRect.top + relY * ratio;
+        const dx = targetScreenX - clientX;
+        const dy = targetScreenY - clientY;
+
+        canvasViewport.scrollLeft += dx;
+        canvasViewport.scrollTop += dy;
         saveToStorage();
       }
 
-      function handlePointerDown(e) {
-        const hit = getTileFromEvent(e);
-        if (!hit) return;
-        if (e.cancelable && e.type === 'touchstart') e.preventDefault();
-        isPointerDown = true;
+      function getTileFromEvent(e) {
+        const pt = e.touches ? e.touches[0] : e;
+        if (!pt) return null;
+        const rect = canvas.getBoundingClientRect();
+        const mx = pt.clientX - rect.left;
+        const my = pt.clientY - rect.top;
+        const m = getCanvasMetrics();
+        const col = Math.floor(mx / m.tileSize);
+        const row = Math.floor(my / m.tileSize);
+        if (col < 0 || row < 0 || col >= m.totalCols || row >= m.totalRows) return null;
+        return { x: col, y: row, m };
+      }
 
-        const { x, y, m } = hit;
+      function updateHoverReadout(hit) {
+        if (!hit) {
+          hoverCoords.textContent = 'Hover a stitch';
+          return;
+        }
+        const rowNum = hit.m.totalRows - hit.y;
+        const stNum = hit.m.totalCols - hit.x;
+        hoverCoords.textContent = `Row ${rowNum}, St ${stNum}`;
+      }
 
-        // KNIT MODE: Check off / uncheck stitches (Design is locked!)
-        if (m.isKnit) {
-          knitDragTargetState = !isTileChecked(x, y);
-          setTileChecked(x, y, knitDragTargetState);
-          // Also move active row indicator to the row the user tapped
-          state.activeKnitRow = m.totalRows - y;
-          updateActiveRowUI();
+      // Paint operations
+      function paintTile(col, row, colorIdx) {
+        const c = col % state.width;
+        const r = row % state.height;
+        const targets = [[c, r]];
+        if (state.mirrorH) targets.push([state.width - 1 - c, r]);
+        if (state.mirrorV) targets.push([c, state.height - 1 - r]);
+        if (state.mirrorH && state.mirrorV) targets.push([state.width - 1 - c, state.height - 1 - r]);
+
+        let changed = false;
+        for (const [tx, ty] of targets) {
+          if (state.grid[ty][tx] !== colorIdx) {
+            state.grid[ty][tx] = colorIdx;
+            changed = true;
+          }
+        }
+        if (changed) {
+          paintStrokeModified = true;
           renderCanvas();
-          saveToStorage();
+        }
+      }
+
+      function floodFill(startCol, startRow, newColorIdx) {
+        const c0 = startCol % state.width;
+        const r0 = startRow % state.height;
+        const targetColor = state.grid[r0][c0];
+        if (targetColor === newColorIdx) return;
+
+        pushHistory();
+        const stack = [[c0, r0]];
+        const visited = new Set();
+
+        while (stack.length > 0) {
+          const [c, r] = stack.pop();
+          const key = `${c},${r}`;
+          if (visited.has(key)) continue;
+          if (c < 0 || c >= state.width || r < 0 || r >= state.height) continue;
+          if (state.grid[r][c] !== targetColor) continue;
+
+          visited.add(key);
+          state.grid[r][c] = newColorIdx;
+          stack.push([c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]);
+        }
+
+        renderCanvas();
+        renderPaletteUI();
+        saveToStorage();
+      }
+
+      function pasteClipboardAt(col, row) {
+        if (!state.clipboard) return;
+        pushHistory();
+        const baseC = col % state.width;
+        const baseR = row % state.height;
+        for (let r = 0; r < state.clipboard.length; r++) {
+          for (let c = 0; c < state.clipboard[0].length; c++) {
+            const tx = baseC + c;
+            const ty = baseR + r;
+            if (tx >= 0 && tx < state.width && ty >= 0 && ty < state.height) {
+              state.grid[ty][tx] = state.clipboard[r][c];
+            }
+          }
+        }
+        setActiveTool('pencil');
+        renderCanvas();
+        renderPaletteUI();
+        saveToStorage();
+        showToast('Pasted selection', 'success');
+      }
+
+      function handlePointerDown(e) {
+        if (e.type === 'mousedown' && e.button !== 0) return;
+
+        // Two-finger mobile pinch-to-zoom + pan
+        if (e.touches && e.touches.length === 2) {
+          isPointerDown = false;
+          isPanning = false;
+          pendingKnitTapTile = null;
+          isPinching = true;
+          const [t1, t2] = [e.touches[0], e.touches[1]];
+          pinchStartDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+          pinchStartScale = getCurrentScale();
+          pinchLastMidX = (t1.clientX + t2.clientX) / 2;
+          pinchLastMidY = (t1.clientY + t2.clientY) / 2;
+          if (e.cancelable) e.preventDefault();
           return;
         }
 
+        const hit = getTileFromEvent(e);
+
+        // KNIT MODE
+        if (state.mode === 'knit') {
+          if (isKnitDragCheckActive(e)) {
+            // Ctrl+Click or Drag-to-Grey-Out mode: sweep-check stitches
+            if (!hit) return;
+            if (e.cancelable) e.preventDefault();
+            isPointerDown = true;
+            knitDragTargetState = !isStitchChecked(hit.x, hit.y);
+            setStitchChecked(hit.x, hit.y, knitDragTargetState);
+            renderCanvas();
+            return;
+          } else {
+            // Default Knit Mode: drag pans the view, stationary tap toggles stitch
+            startPanning(e, hit);
+            return;
+          }
+        }
+
         // PAINT MODE
-        const bx = x % state.width;
-        const by = y % state.height;
+        if (isPaintPanActive(e)) {
+          startPanning(e, null);
+          return;
+        }
+
+        if (!hit) return;
+        if (e.cancelable) e.preventDefault();
+
+        const c = hit.x % state.width;
+        const r = hit.y % state.height;
 
         if (state.activeTool === 'pencil') {
           pushHistory();
-          paintStrokeModified = paintTileWithSymmetry(bx, by, state.activeColorIdx);
-          renderCanvas();
+          isPointerDown = true;
+          paintStrokeModified = false;
+          paintTile(c, r, state.activeColorIdx);
         } else if (state.activeTool === 'fill') {
-          floodFill(bx, by, state.activeColorIdx);
+          floodFill(c, r, state.activeColorIdx);
         } else if (state.activeTool === 'eyedropper') {
-          state.activeColorIdx = state.grid[by][bx];
+          state.activeColorIdx = state.grid[r][c];
           setActiveTool('pencil');
           renderPaletteUI();
-          showToast(`Picked ${state.palette[state.activeColorIdx].name}`);
+          showToast(`Picked ${state.palette[state.activeColorIdx]?.name || 'yarn'}`);
         } else if (state.activeTool === 'select') {
-          selectAnchor = { x: bx, y: by };
-          state.selection = { x1: bx, y1: by, x2: bx, y2: by };
+          isPointerDown = true;
+          selectAnchor = { x: c, y: r };
+          state.selection = { x1: c, y1: r, x2: c, y2: r };
           updateSelectionButtons();
           renderCanvas();
-        } else if (state.activeTool === 'paste' && state.clipboard) {
-          pushHistory();
-          for (let r = 0; r < state.clipboard.height; r++) {
-            for (let c = 0; c < state.clipboard.width; c++) {
-              const tx = bx + c;
-              const ty = by + r;
-              if (tx < state.width && ty < state.height) {
-                state.grid[ty][tx] = state.clipboard.data[r][c];
-              }
-            }
-          }
-          setActiveTool('select');
-          renderCanvas();
-          saveToStorage();
-          showToast('Pasted motif onto pattern', 'success');
+        } else if (state.activeTool === 'paste') {
+          pasteClipboardAt(c, r);
         }
       }
 
       function handlePointerMove(e) {
+        // Handle mobile two-finger pinch zoom + simultaneous pan
+        if (isPinching && e.touches && e.touches.length === 2) {
+          if (e.cancelable) e.preventDefault();
+          const [t1, t2] = [e.touches[0], e.touches[1]];
+          const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+          const midX = (t1.clientX + t2.clientX) / 2;
+          const midY = (t1.clientY + t2.clientY) / 2;
+
+          // Simultaneous pan from midpoint movement
+          canvasViewport.scrollLeft -= midX - pinchLastMidX;
+          canvasViewport.scrollTop -= midY - pinchLastMidY;
+          pinchLastMidX = midX;
+          pinchLastMidY = midY;
+
+          // Pinch zoom anchored at midpoint
+          if (pinchStartDist > 10) {
+            const targetScale = pinchStartScale * (dist / pinchStartDist);
+            zoomAtClientPoint(targetScale, midX, midY);
+          }
+          return;
+        }
+
+        if (isPanning) {
+          movePanning(e);
+          return;
+        }
+
         const hit = getTileFromEvent(e);
+        updateHoverReadout(hit);
+
         if (!hit) {
-          state.hoverTile = null;
-          hoverCoords.textContent = 'Hover a stitch';
+          if (state.hoverTile) {
+            state.hoverTile = null;
+            if (state.mode === 'paint') renderCanvas();
+          }
           return;
         }
 
-        const { x, y, m } = hit;
-        const knitRow = m.totalRows - y;
-        const knitSt = m.totalCols - x;
-        hoverCoords.textContent = `Row ${knitRow}, St ${knitSt}`;
-        state.hoverTile = { x, y };
-
-        if (!isPointerDown) {
-          if (!m.isKnit) renderCanvas();
-          return;
-        }
-
-        if (e.cancelable && e.type === 'touchmove') e.preventDefault();
-
-        if (m.isKnit) {
-          setTileChecked(x, y, knitDragTargetState);
-          renderCanvas();
-          return;
-        }
-
-        const bx = x % state.width;
-        const by = y % state.height;
-
-        if (state.activeTool === 'pencil') {
-          if (paintTileWithSymmetry(bx, by, state.activeColorIdx)) {
-            paintStrokeModified = true;
+        if (state.mode === 'knit') {
+          if (isPointerDown) {
+            if (e.cancelable) e.preventDefault();
+            setStitchChecked(hit.x, hit.y, knitDragTargetState);
             renderCanvas();
           }
-        } else if (state.activeTool === 'select' && selectAnchor) {
-          state.selection = {
-            x1: Math.min(selectAnchor.x, bx),
-            y1: Math.min(selectAnchor.y, by),
-            x2: Math.max(selectAnchor.x, bx),
-            y2: Math.max(selectAnchor.y, by),
-          };
+          return;
+        }
+
+        // Paint Mode hover & drag
+        const c = hit.x % state.width;
+        const r = hit.y % state.height;
+        const prevHover = state.hoverTile;
+        state.hoverTile = { x: c, y: r };
+
+        if (isPointerDown) {
+          if (e.cancelable) e.preventDefault();
+          if (state.activeTool === 'pencil') {
+            paintTile(c, r, state.activeColorIdx);
+          } else if (state.activeTool === 'select' && selectAnchor) {
+            state.selection = { x1: selectAnchor.x, y1: selectAnchor.y, x2: c, y2: r };
+            updateSelectionButtons();
+            renderCanvas();
+          }
+        } else if (!prevHover || prevHover.x !== c || prevHover.y !== r) {
           renderCanvas();
         }
       }
 
-      function handlePointerUp() {
+      function handlePointerUp(e) {
+        if (isPinching) {
+          if (!e.touches || e.touches.length < 2) {
+            isPinching = false;
+          }
+          return;
+        }
+        if (isPanning) {
+          stopPanning();
+          return;
+        }
         if (!isPointerDown) return;
         isPointerDown = false;
         selectAnchor = null;
-        if (state.mode === 'knit' || paintStrokeModified) {
+        if (state.mode === 'knit') {
+          saveToStorage();
+        } else if (paintStrokeModified) {
+          renderPaletteUI();
           saveToStorage();
         }
         paintStrokeModified = false;
       }
 
+      // Scroll-wheel zoom inside the canvas viewport
+      canvasViewport.addEventListener('wheel', e => {
+        e.preventDefault();
+        const step = e.deltaY < 0 ? 2 : -2;
+        zoomAtClientPoint(getCurrentScale() + step, e.clientX, e.clientY);
+      }, { passive: false });
+
+      // Viewport-level pan/pinch handlers (even when clicking outside the canvas border)
+      canvasViewport.addEventListener('mousedown', e => {
+        if (e.button !== 0 || e.target === canvas) return;
+        if ((state.mode === 'knit' && !isKnitDragCheckActive(e)) || isPaintPanActive(e)) {
+          startPanning(e, null);
+        }
+      });
+      canvasViewport.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          handlePointerDown(e);
+          return;
+        }
+        if (e.target === canvas) return;
+        if ((state.mode === 'knit' && !isKnitDragCheckActive(e)) || isPaintPanActive(e)) {
+          startPanning(e, null);
+        }
+      }, { passive: false });
+      canvasViewport.addEventListener('touchmove', e => {
+        if (isPinching || isPanning) {
+          handlePointerMove(e);
+        }
+      }, { passive: false });
+      canvasViewport.addEventListener('contextmenu', e => {
+        if (e.ctrlKey || isPanning) {
+          e.preventDefault();
+        }
+      });
+
       canvas.addEventListener('mousedown', handlePointerDown);
       canvas.addEventListener('mousemove', handlePointerMove);
+      window.addEventListener('mousemove', e => {
+        if (isPanning) movePanning(e);
+      });
       window.addEventListener('mouseup', handlePointerUp);
+      window.addEventListener('blur', () => {
+        isCtrlHeld = false;
+        isPinching = false;
+        stopPanning();
+        updateCanvasCursor();
+      });
       canvas.addEventListener('mouseleave', () => {
         state.hoverTile = null;
         hoverCoords.textContent = 'Hover a stitch';
         if (state.mode === 'paint') renderCanvas();
       });
 
-      // Touch support for tablets & phones
       canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
       canvas.addEventListener('touchmove', handlePointerMove, { passive: false });
       window.addEventListener('touchend', handlePointerUp);
+      window.addEventListener('touchcancel', handlePointerUp);
 
       // ===================================================================
-      // MODE SWITCHING & UI SYNC
+      // UI SYNC, MODE SWITCHING & PALETTE MANAGEMENT
       // ===================================================================
       function setMode(mode) {
         state.mode = mode;
         const isKnit = mode === 'knit';
 
-        // Header tab styling
         btnModeKnit.setAttribute('aria-selected', String(isKnit));
         btnModePaint.setAttribute('aria-selected', String(!isKnit));
 
@@ -1758,9 +2089,11 @@
           panelKnit.classList.add('flex');
           panelPaint.classList.add('hidden');
           panelPaint.classList.remove('flex');
+          btnKnitDragCheck.classList.remove('hidden');
+          btnKnitDragCheck.classList.add('flex');
           canvasModePill.textContent = 'Knit Mode (Locked)';
           canvasModePill.className = 'px-2 py-0.5 rounded-full font-semibold bg-yarn-knit/15 text-yarn-knit';
-          canvasHint.textContent = 'Tip: Click or drag stitches to grey them out as you knit. Rows read bottom-to-top, stitches right-to-left.';
+          canvasHint.textContent = 'Tip: Tap a stitch to grey it out, drag to pan, scroll/pinch to zoom, or Ctrl+Click to drag-grey stitches.';
           state.selection = null;
         } else {
           btnModePaint.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-yarn-accent text-white shadow-sm';
@@ -1769,11 +2102,15 @@
           panelPaint.classList.add('flex');
           panelKnit.classList.add('hidden');
           panelKnit.classList.remove('flex');
+          btnKnitDragCheck.classList.add('hidden');
+          btnKnitDragCheck.classList.remove('flex');
           canvasModePill.textContent = 'Paint Mode (Designer)';
           canvasModePill.className = 'px-2 py-0.5 rounded-full font-semibold bg-yarn-accent/15 text-yarn-accent';
-          canvasHint.textContent = 'Shortcuts: B (Paint), G (Fill), I (Pick), M (Select), Ctrl+X/C/V (Cut/Copy/Paste), Ctrl+Z (Undo).';
+          canvasHint.textContent = 'Shortcuts: B (Paint), G (Fill), I (Pick), M (Select), H or Ctrl+Click (Pan), Scroll/Pinch (Zoom), Home (Fit), Ctrl+X/C/V/Z.';
         }
 
+        updateKnitDragCheckUI();
+        updateCanvasCursor();
         syncUI();
         renderCanvas();
       }
@@ -1787,153 +2124,71 @@
             : 'tool-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-[11px] font-semibold transition-all bg-white text-yarn-ink border-yarn-border hover:bg-yarn-bg';
         });
         updateSelectionButtons();
+        updateCanvasCursor();
         renderCanvas();
       }
 
       function updateSelectionButtons() {
-        btnCutSel.disabled = !state.selection;
-        btnCopySel.disabled = !state.selection;
-        btnClearSel.disabled = !state.selection && state.activeTool !== 'paste';
+        const hasSel = Boolean(state.selection);
+        btnCutSel.disabled = !hasSel;
+        btnCopySel.disabled = !hasSel;
+        btnClearSel.disabled = !hasSel && state.activeTool !== 'paste';
         btnPasteSel.disabled = !state.clipboard;
-        if (state.activeTool === 'paste') {
-          btnPasteSel.classList.add('ring-2', 'ring-yarn-accent');
-        } else {
-          btnPasteSel.classList.remove('ring-2', 'ring-yarn-accent');
-        }
       }
 
       function updateKnitProgressUI() {
         const totalCols = state.width * state.repeatX;
         const totalRows = state.height * state.repeatY;
-        const totalStitches = totalCols * totalRows;
+        const total = state.syncRepeats ? state.width * state.height : totalCols * totalRows;
         let checked = 0;
 
-        for (let r = 0; r < totalRows; r++) {
-          for (let c = 0; c < totalCols; c++) {
-            if (isTileChecked(c, r)) checked++;
+        if (state.syncRepeats) {
+          for (let r = 0; r < state.height; r++) {
+            for (let c = 0; c < state.width; c++) {
+              if (state.checkedStitches[`${c},${r}`]) checked++;
+            }
+          }
+        } else {
+          for (let r = 0; r < totalRows; r++) {
+            for (let c = 0; c < totalCols; c++) {
+              if (state.checkedStitches[`${c},${r}`]) checked++;
+            }
           }
         }
 
-        const pct = totalStitches > 0 ? Math.round((checked / totalStitches) * 100) : 0;
+        const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
         knitProgressText.textContent = `${pct}%`;
         knitProgressBar.style.width = `${pct}%`;
-        knitStitchesCount.textContent = `${checked} / ${totalStitches} stitches`;
+        knitStitchesCount.textContent = `${checked} / ${total} stitches`;
         knitRepeatDim.textContent = `${state.width} × ${state.height} repeat`;
-        canvasDimInfo.textContent =
-          state.mode === 'knit'
-            ? `${state.width}×${state.height} repeat • Tiled ${state.repeatX}×${state.repeatY} (${totalCols} sts × ${totalRows} rows)`
-            : `${state.width} sts × ${state.height} rows`;
+        activeRowBadge.textContent = `Row ${state.activeKnitRow}`;
       }
 
-      function updateActiveRowUI() {
-        const maxRows = state.height * state.repeatY;
-        state.activeKnitRow = Math.max(1, Math.min(maxRows, state.activeKnitRow));
-        activeRowBadge.textContent = `Row ${state.activeKnitRow} / ${maxRows}`;
-      }
-
-      function renderPaletteUI() {
-        // Compute stitch counts per color in 1 repeat
+      function getYarnStitchCounts() {
         const counts = new Array(state.palette.length).fill(0);
         for (let r = 0; r < state.height; r++) {
           for (let c = 0; c < state.width; c++) {
             const idx = state.grid[r][c];
-            if (counts[idx] !== undefined) counts[idx]++;
+            if (idx >= 0 && idx < counts.length) counts[idx]++;
           }
         }
-
-        // 1. Paint Mode editable palette
-        paletteList.innerHTML = '';
-        state.palette.forEach((rawSwatch, idx) => {
-          const swatch = normalizeSwatch(rawSwatch);
-          state.palette[idx] = swatch;
-          const isSelected = idx === state.activeColorIdx;
-          const card = document.createElement('div');
-          card.className = `flex items-center gap-1.5 p-1.5 rounded-xl border cursor-pointer transition-all ${
-            isSelected
-              ? 'border-yarn-accent bg-yarn-accent/10 ring-1 ring-yarn-accent'
-              : 'border-yarn-border bg-white hover:bg-yarn-bg'
-          }`;
-
-          // Swatch preview box (displays base color + pattern overlay)
-          const previewBox = document.createElement('span');
-          previewBox.className = 'w-6 h-6 rounded-md border border-black/15 shrink-0';
-          previewBox.setAttribute('style', getSwatchPreviewStyle(swatch));
-
-          const patTag = swatch.pattern !== 'solid' ? ` • ${PATTERN_LABELS[swatch.pattern] || swatch.pattern}` : '';
-          const info = document.createElement('div');
-          info.className = 'flex-1 min-w-0';
-          info.innerHTML = `
-            <div class="text-[11px] font-semibold truncate text-yarn-ink">${swatch.name}</div>
-            <div class="text-[10px] text-yarn-muted font-mono truncate">${counts[idx]} sts${patTag}</div>
-          `;
-
-          card.appendChild(previewBox);
-          card.appendChild(info);
-
-          // Delete button if > 2 colors
-          if (state.palette.length > 2) {
-            const delBtn = document.createElement('button');
-            delBtn.innerHTML = '&times;';
-            delBtn.title = 'Remove yarn color';
-            delBtn.className = 'text-yarn-muted hover:text-red-600 px-1 text-sm leading-none';
-            delBtn.addEventListener('click', e => {
-              e.stopPropagation();
-              pushHistory();
-              // Reassign stitches using this color to color 0, decrement higher indices
-              for (let r = 0; r < state.height; r++) {
-                for (let c = 0; c < state.width; c++) {
-                  if (state.grid[r][c] === idx) state.grid[r][c] = 0;
-                  else if (state.grid[r][c] > idx) state.grid[r][c]--;
-                }
-              }
-              state.palette.splice(idx, 1);
-              state.activeColorIdx = Math.min(state.activeColorIdx, state.palette.length - 1);
-              renderPaletteUI();
-              renderCanvas();
-              saveToStorage();
-            });
-            card.appendChild(delBtn);
-          }
-
-          card.addEventListener('click', () => {
-            state.activeColorIdx = idx;
-            if (state.activeTool === 'eyedropper' || state.activeTool === 'select') {
-              setActiveTool('pencil');
-            }
-            renderPaletteUI();
-          });
-
-          paletteList.appendChild(card);
-        });
-
-        // Sync Selected Yarn Style editor controls
-        const activeSwatch = normalizeSwatch(state.palette[state.activeColorIdx] || state.palette[0]);
-        activeYarnNameLabel.textContent = activeSwatch.name;
-        activeYarnBaseColor.value = activeSwatch.hex;
-        activeYarnPatternColor.value = activeSwatch.patternHex;
-        activeYarnPatternType.value = activeSwatch.pattern;
-        const isSolid = activeSwatch.pattern === 'solid';
-        activeYarnPatternColor.disabled = isSolid;
-        activeYarnPatternColorWrap.classList.toggle('opacity-45', isSolid);
-        activeYarnPatternColorWrap.classList.toggle('cursor-not-allowed', isSolid);
-
-        // 2. Knit Mode read-only yarn legend
-        renderKnitLegend(counts);
+        return counts;
       }
 
-      function renderKnitLegend(counts) {
+      function renderKnitLegend() {
+        const counts = getYarnStitchCounts();
         knitLegendList.innerHTML = '';
         state.palette.forEach((rawSwatch, idx) => {
-          const swatch = normalizeSwatch(rawSwatch);
-          const patBadge = swatch.pattern !== 'solid'
-            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-yarn-border text-yarn-muted shrink-0">${PATTERN_LABELS[swatch.pattern] || swatch.pattern}</span>`
-            : '';
+          const sw = normalizeSwatch(rawSwatch);
           const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-2 text-xs py-1 px-2 rounded-lg bg-yarn-bg/60';
+          row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-yarn-bg/60 border border-yarn-border/70 text-xs';
+          const patBadge = sw.pattern !== 'solid'
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-yarn-border text-yarn-muted">${PATTERN_LABELS[sw.pattern] || sw.pattern}</span>`
+            : '';
           row.innerHTML = `
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-4 h-4 rounded border border-black/15 shrink-0" style="${getSwatchPreviewStyle(swatch)}"></span>
-              <span class="font-medium text-yarn-ink truncate">${swatch.name}</span>
+              <span class="w-4 h-4 rounded-md border border-black/20 shrink-0" style="${getSwatchPreviewStyle(sw)}"></span>
+              <span class="font-medium text-yarn-ink truncate">${sw.name}</span>
               ${patBadge}
             </div>
             <span class="font-mono text-[11px] text-yarn-muted shrink-0">${counts[idx]} sts</span>
@@ -1942,116 +2197,304 @@
         });
       }
 
+      function renderPaletteUI() {
+        const counts = getYarnStitchCounts();
+        paletteList.innerHTML = '';
+
+        state.palette.forEach((rawSwatch, idx) => {
+          const sw = normalizeSwatch(rawSwatch);
+          const active = idx === state.activeColorIdx;
+          const card = document.createElement('div');
+          card.className = `group relative flex items-center gap-2 p-2 rounded-xl border cursor-pointer transition-all ${
+            active
+              ? 'border-yarn-accent bg-yarn-accent/10 ring-1 ring-yarn-accent/40'
+              : 'border-yarn-border bg-white hover:bg-yarn-bg/60'
+          }`;
+
+          const patSub = sw.pattern !== 'solid' ? ` · ${PATTERN_LABELS[sw.pattern] || sw.pattern}` : '';
+          card.innerHTML = `
+            <span class="w-6 h-6 rounded-lg border border-black/20 shrink-0 shadow-xs" style="${getSwatchPreviewStyle(sw)}"></span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-semibold text-yarn-ink truncate">${sw.name}</div>
+              <div class="text-[10px] text-yarn-muted font-mono truncate">${counts[idx]} sts${patSub}</div>
+            </div>
+          `;
+
+          if (state.palette.length > 2) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.title = 'Remove yarn';
+            delBtn.className = 'opacity-0 group-hover:opacity-100 p-0.5 rounded text-yarn-muted hover:text-red-600 transition-opacity text-xs leading-none';
+            delBtn.textContent = '×';
+            delBtn.addEventListener('click', e => {
+              e.stopPropagation();
+              pushHistory();
+              state.palette.splice(idx, 1);
+              for (let r = 0; r < state.height; r++) {
+                for (let c = 0; c < state.width; c++) {
+                  if (state.grid[r][c] === idx) state.grid[r][c] = 0;
+                  else if (state.grid[r][c] > idx) state.grid[r][c]--;
+                }
+              }
+              state.activeColorIdx = Math.min(state.activeColorIdx, state.palette.length - 1);
+              renderPaletteUI();
+              renderKnitLegend();
+              renderCanvas();
+              saveToStorage();
+            });
+            card.appendChild(delBtn);
+          }
+
+          card.addEventListener('click', () => {
+            state.activeColorIdx = idx;
+            if (state.activeTool === 'eyedropper' || state.activeTool === 'select' || state.activeTool === 'pan') {
+              setActiveTool('pencil');
+            }
+            renderPaletteUI();
+          });
+
+          paletteList.appendChild(card);
+        });
+
+        // Sync Active Yarn Style Editor
+        const activeSw = normalizeSwatch(state.palette[state.activeColorIdx] || state.palette[0]);
+        activeYarnNameLabel.textContent = activeSw.name;
+        activeYarnBaseColor.value = activeSw.hex;
+        activeYarnPatternColor.value = activeSw.patternHex;
+        activeYarnPatternType.value = activeSw.pattern;
+        const isSolid = activeSw.pattern === 'solid';
+        activeYarnPatternColorWrap.classList.toggle('opacity-45', isSolid);
+        activeYarnPatternColor.disabled = isSolid;
+
+        renderKnitLegend();
+      }
+
       function syncUI() {
-        knitScaleRange.value = state.knitScale;
-        knitScaleVal.textContent = `${state.knitScale}px`;
         knitRepeatX.value = state.repeatX;
         knitRepeatXVal.textContent = `${state.repeatX}×`;
         knitRepeatY.value = state.repeatY;
         knitRepeatYVal.textContent = `${state.repeatY}×`;
+        chkShowRepeatLines.checked = state.showRepeatLines;
+        chkShowNumbersKnit.checked = state.showNumbers;
+        chkSyncRepeats.checked = state.syncRepeats;
 
-        paintScaleRange.value = state.paintScale;
-        paintScaleVal.textContent = `${state.paintScale}px`;
         inputGridW.value = state.width;
         inputGridH.value = state.height;
+        chkPaintRepeatPreview.checked = state.paintRepeatPreview;
 
-        updateActiveRowUI();
-        updateHistoryButtons();
         updateSelectionButtons();
+        updateHistoryButtons();
         renderPaletteUI();
+        updateKnitProgressUI();
       }
 
       // ===================================================================
-      // EVENT LISTENERS: MODE, KNIT CONTROLS, PAINT CONTROLS
+      // SELECTION CUT / COPY / PASTE & GRID TRANSFORMS
+      // ===================================================================
+      function copySelection() {
+        if (!state.selection) return;
+        const x1 = Math.min(state.selection.x1, state.selection.x2);
+        const y1 = Math.min(state.selection.y1, state.selection.y2);
+        const x2 = Math.max(state.selection.x1, state.selection.x2);
+        const y2 = Math.max(state.selection.y1, state.selection.y2);
+        const clip = [];
+        for (let r = y1; r <= y2; r++) {
+          const row = [];
+          for (let c = x1; c <= x2; c++) {
+            row.push(state.grid[r][c]);
+          }
+          clip.push(row);
+        }
+        state.clipboard = clip;
+        updateSelectionButtons();
+        showToast(`Copied ${x2 - x1 + 1}×${y2 - y1 + 1} stitches`);
+      }
+
+      function cutSelection() {
+        if (!state.selection) return;
+        copySelection();
+        pushHistory();
+        const x1 = Math.min(state.selection.x1, state.selection.x2);
+        const y1 = Math.min(state.selection.y1, state.selection.y2);
+        const x2 = Math.max(state.selection.x1, state.selection.x2);
+        const y2 = Math.max(state.selection.y1, state.selection.y2);
+        for (let r = y1; r <= y2; r++) {
+          for (let c = x1; c <= x2; c++) {
+            state.grid[r][c] = 0; // Reset to Main Color (MC)
+          }
+        }
+        renderPaletteUI();
+        renderCanvas();
+        saveToStorage();
+        showToast(`Cut ${x2 - x1 + 1}×${y2 - y1 + 1} stitches`);
+      }
+
+      function startPasteMode() {
+        if (!state.clipboard) return;
+        setActiveTool('paste');
+        showToast('Click on the grid to place pasted stitches');
+      }
+
+      function shiftGrid(dx, dy) {
+        pushHistory();
+        const next = Array.from({ length: state.height }, () => Array(state.width).fill(0));
+        for (let r = 0; r < state.height; r++) {
+          for (let c = 0; c < state.width; c++) {
+            const nr = (r + dy + state.height) % state.height;
+            const nc = (c + dx + state.width) % state.width;
+            next[nr][nc] = state.grid[r][c];
+          }
+        }
+        state.grid = next;
+        renderCanvas();
+        saveToStorage();
+      }
+
+      function flipGrid(horizontal) {
+        pushHistory();
+        if (horizontal) {
+          state.grid = state.grid.map(row => row.slice().reverse());
+        } else {
+          state.grid = state.grid.slice().reverse();
+        }
+        renderCanvas();
+        saveToStorage();
+      }
+
+      function resizeGrid(newW, newH) {
+        const w = Math.max(4, Math.min(80, Math.round(newW)));
+        const h = Math.max(4, Math.min(80, Math.round(newH)));
+        pushHistory();
+        const next = Array.from({ length: h }, (_, r) =>
+          Array.from({ length: w }, (_, c) => (r < state.height && c < state.width ? state.grid[r][c] : 0))
+        );
+        state.width = w;
+        state.height = h;
+        state.grid = next;
+        state.selection = null;
+        state.activeKnitRow = Math.min(state.activeKnitRow, h * state.repeatY);
+        syncUI();
+        renderCanvas();
+        saveToStorage();
+        showToast(`Resized repeat to ${w}×${h}`, 'success');
+      }
+
+      // ===================================================================
+      // EVENT LISTENERS: MODE, KNIT CONTROLS, PAINT CONTROLS & SHORTCUTS
       // ===================================================================
       btnModeKnit.addEventListener('click', () => setMode('knit'));
       btnModePaint.addEventListener('click', () => setMode('paint'));
 
-      // Knit Mode controls
-      knitScaleRange.addEventListener('input', e => {
-        state.knitScale = Number(e.target.value);
-        knitScaleVal.textContent = `${state.knitScale}px`;
-        renderCanvas();
-        saveToStorage();
+      // Home View (Fit to Scale) buttons
+      btnHomeView.addEventListener('click', () => fitToView(true));
+      btnKnitHomeView.addEventListener('click', () => fitToView(true));
+      btnPaintHomeView.addEventListener('click', () => fitToView(true));
+
+      // Knit Mode Drag-to-Grey-Out toggle
+      btnKnitDragCheck.addEventListener('click', () => {
+        state.knitDragCheckMode = !state.knitDragCheckMode;
+        updateKnitDragCheckUI();
       });
 
-      knitRepeatX.addEventListener('input', e => {
-        state.repeatX = Number(e.target.value);
+      // Track Ctrl key state for live cursor feedback
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Control' && !isCtrlHeld) {
+          isCtrlHeld = true;
+          updateCanvasCursor();
+        }
+      });
+      window.addEventListener('keyup', e => {
+        if (e.key === 'Control' && isCtrlHeld) {
+          isCtrlHeld = false;
+          updateCanvasCursor();
+        }
+      });
+
+      // Knit Mode sidebar listeners
+      knitRepeatX.addEventListener('input', () => {
+        state.repeatX = Number(knitRepeatX.value);
         knitRepeatXVal.textContent = `${state.repeatX}×`;
         renderCanvas();
         saveToStorage();
       });
-
-      knitRepeatY.addEventListener('input', e => {
-        state.repeatY = Number(e.target.value);
+      knitRepeatY.addEventListener('input', () => {
+        state.repeatY = Number(knitRepeatY.value);
         knitRepeatYVal.textContent = `${state.repeatY}×`;
-        updateActiveRowUI();
+        state.activeKnitRow = Math.min(state.activeKnitRow, state.height * state.repeatY);
+        renderCanvas();
+        saveToStorage();
+      });
+      chkShowRepeatLines.addEventListener('change', () => {
+        state.showRepeatLines = chkShowRepeatLines.checked;
+        renderCanvas();
+        saveToStorage();
+      });
+      chkShowNumbersKnit.addEventListener('change', () => {
+        state.showNumbers = chkShowNumbersKnit.checked;
+        renderCanvas();
+        saveToStorage();
+      });
+      chkSyncRepeats.addEventListener('change', () => {
+        state.syncRepeats = chkSyncRepeats.checked;
         renderCanvas();
         saveToStorage();
       });
 
-      chkShowRepeatLines.addEventListener('change', e => {
-        state.showRepeatLines = e.target.checked;
-        renderCanvas();
-      });
-
-      chkShowNumbersKnit.addEventListener('change', e => {
-        state.showNumbers = e.target.checked;
-        renderCanvas();
-      });
-
-      chkSyncRepeats.addEventListener('change', e => {
-        state.syncRepeats = e.target.checked;
-        renderCanvas();
-      });
-
+      // Row Tracker controls
       document.getElementById('btnCheckRow').addEventListener('click', () => {
         const totalCols = state.width * state.repeatX;
         const totalRows = state.height * state.repeatY;
-        const rIdx = totalRows - state.activeKnitRow;
-        if (rIdx >= 0 && rIdx < totalRows) {
-          for (let c = 0; c < totalCols; c++) setTileChecked(c, rIdx, true);
-          if (state.activeKnitRow < totalRows) state.activeKnitRow++;
-          updateActiveRowUI();
-          renderCanvas();
-          saveToStorage();
+        const rowIdx = totalRows - state.activeKnitRow;
+        if (rowIdx >= 0 && rowIdx < totalRows) {
+          for (let c = 0; c < totalCols; c++) {
+            setStitchChecked(c, rowIdx, true);
+          }
         }
+        if (state.activeKnitRow < totalRows) state.activeKnitRow++;
+        renderCanvas();
+        saveToStorage();
       });
 
       document.getElementById('btnUncheckRow').addEventListener('click', () => {
         const totalCols = state.width * state.repeatX;
         const totalRows = state.height * state.repeatY;
-        const rIdx = totalRows - state.activeKnitRow;
-        if (rIdx >= 0 && rIdx < totalRows) {
-          for (let c = 0; c < totalCols; c++) setTileChecked(c, rIdx, false);
+        const rowIdx = totalRows - state.activeKnitRow;
+        if (rowIdx >= 0 && rowIdx < totalRows) {
+          for (let c = 0; c < totalCols; c++) {
+            setStitchChecked(c, rowIdx, false);
+          }
+        }
+        renderCanvas();
+        saveToStorage();
+      });
+
+      document.getElementById('btnRowUp').addEventListener('click', () => {
+        const maxRow = state.height * state.repeatY;
+        if (state.activeKnitRow < maxRow) {
+          state.activeKnitRow++;
           renderCanvas();
           saveToStorage();
         }
       });
 
-      document.getElementById('btnRowUp').addEventListener('click', () => {
-        state.activeKnitRow++;
-        updateActiveRowUI();
-        renderCanvas();
-      });
-
       document.getElementById('btnRowDown').addEventListener('click', () => {
-        state.activeKnitRow--;
-        updateActiveRowUI();
-        renderCanvas();
+        if (state.activeKnitRow > 1) {
+          state.activeKnitRow--;
+          renderCanvas();
+          saveToStorage();
+        }
       });
 
       document.getElementById('btnResetProgress').addEventListener('click', () => {
         showConfirm(
-          'Reset Knitting Progress',
-          'Clear all checked-off (greyed out) stitches and return to Row 1?',
+          'Reset Knitting Progress?',
+          'This will uncheck all greyed-out stitches and return the Row Tracker to Row 1.',
           () => {
             state.checkedStitches = {};
             state.activeKnitRow = 1;
-            updateActiveRowUI();
             renderCanvas();
             saveToStorage();
-            showToast('Knitting progress reset', 'info');
+            showToast('Knitting progress reset');
           }
         );
       });
@@ -2063,258 +2506,172 @@
 
       btnUndo.addEventListener('click', undo);
       btnRedo.addEventListener('click', redo);
-
-      // Cut / Copy / Paste / Deselect
-      function cutSelection() {
-        if (!state.selection) return;
-        const { x1, y1, x2, y2 } = state.selection;
-        const w = x2 - x1 + 1;
-        const h = y2 - y1 + 1;
-        pushHistory();
-        const data = [];
-        for (let r = y1; r <= y2; r++) {
-          data.push(state.grid[r].slice(x1, x2 + 1));
-          for (let c = x1; c <= x2; c++) {
-            state.grid[r][c] = 0; // Reset cut tiles to Main Color (MC)
-          }
-        }
-        state.clipboard = { width: w, height: h, data };
+      btnCutSel.addEventListener('click', cutSelection);
+      btnCopySel.addEventListener('click', copySelection);
+      btnPasteSel.addEventListener('click', startPasteMode);
+      btnClearSel.addEventListener('click', () => {
+        state.selection = null;
+        if (state.activeTool === 'paste') setActiveTool('pencil');
         updateSelectionButtons();
+        renderCanvas();
+      });
+
+      btnMirrorH.addEventListener('click', () => {
+        state.mirrorH = !state.mirrorH;
+        btnMirrorH.className = state.mirrorH
+          ? 'flex-1 py-1 rounded-lg border border-yarn-accent bg-yarn-accent text-white text-[11px] font-semibold transition-colors'
+          : 'flex-1 py-1 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-[11px] font-medium text-yarn-ink transition-colors';
+      });
+      btnMirrorV.addEventListener('click', () => {
+        state.mirrorV = !state.mirrorV;
+        btnMirrorV.className = state.mirrorV
+          ? 'flex-1 py-1 rounded-lg border border-yarn-accent bg-yarn-accent text-white text-[11px] font-semibold transition-colors'
+          : 'flex-1 py-1 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-[11px] font-medium text-yarn-ink transition-colors';
+      });
+
+      // Active Yarn Style Editor listeners
+      activeYarnBaseColor.addEventListener('input', () => {
+        const sw = state.palette[state.activeColorIdx];
+        if (!sw) return;
+        sw.hex = activeYarnBaseColor.value.toUpperCase();
+        renderPaletteUI();
+        renderCanvas();
+      });
+      activeYarnBaseColor.addEventListener('change', saveToStorage);
+
+      activeYarnPatternColor.addEventListener('input', () => {
+        const sw = state.palette[state.activeColorIdx];
+        if (!sw) return;
+        sw.patternHex = activeYarnPatternColor.value.toUpperCase();
+        renderPaletteUI();
+        renderCanvas();
+      });
+      activeYarnPatternColor.addEventListener('change', saveToStorage);
+
+      activeYarnPatternType.addEventListener('change', () => {
+        const sw = state.palette[state.activeColorIdx];
+        if (!sw) return;
+        pushHistory();
+        sw.pattern = activeYarnPatternType.value;
         renderPaletteUI();
         renderCanvas();
         saveToStorage();
-        showToast(`Cut ${w}×${h} tile selection`, 'success');
-      }
-
-      function copySelection() {
-        if (!state.selection) return;
-        const { x1, y1, x2, y2 } = state.selection;
-        const w = x2 - x1 + 1;
-        const h = y2 - y1 + 1;
-        const data = [];
-        for (let r = y1; r <= y2; r++) {
-          data.push(state.grid[r].slice(x1, x2 + 1));
-        }
-        state.clipboard = { width: w, height: h, data };
-        updateSelectionButtons();
-        showToast(`Copied ${w}×${h} tile selection`, 'success');
-      }
-
-      btnCutSel.addEventListener('click', cutSelection);
-      btnCopySel.addEventListener('click', copySelection);
-      btnPasteSel.addEventListener('click', () => {
-        if (!state.clipboard) return;
-        setActiveTool('paste');
-        showToast('Click anywhere on the grid to paste');
-      });
-      btnClearSel.addEventListener('click', () => {
-        state.selection = null;
-        if (state.activeTool === 'paste') setActiveTool('select');
-        updateSelectionButtons();
-        renderCanvas();
       });
 
-      // Mirroring toggles
-      btnMirrorH.addEventListener('click', () => {
-        state.mirrorH = !state.mirrorH;
-        btnMirrorH.classList.toggle('bg-yarn-accent/15', state.mirrorH);
-        btnMirrorH.classList.toggle('border-yarn-accent', state.mirrorH);
-        btnMirrorH.classList.toggle('text-yarn-accent', state.mirrorH);
-      });
-
-      btnMirrorV.addEventListener('click', () => {
-        state.mirrorV = !state.mirrorV;
-        btnMirrorV.classList.toggle('bg-yarn-accent/15', state.mirrorV);
-        btnMirrorV.classList.toggle('border-yarn-accent', state.mirrorV);
-        btnMirrorV.classList.toggle('text-yarn-accent', state.mirrorV);
-      });
-
-      // Add Yarn Color
       document.getElementById('btnAddColor').addEventListener('click', () => {
         if (state.palette.length >= 16) {
-          showToast('Maximum 16 yarn colors reached', 'error');
+          showToast('Maximum 16 yarns in palette', 'error');
           return;
         }
         pushHistory();
-        const extraHexes = ['#6D597A', '#355070', '#B56576', '#E56B6F', '#588157', '#A3B18A', '#BC6C25'];
-        const hex = extraHexes[state.palette.length % extraHexes.length];
-        state.palette.push({ name: `CC${state.palette.length}`, hex, pattern: 'solid', patternHex: '#F4EFE6' });
+        const extraColors = ['#6D597A', '#355070', '#B56576', '#588157', '#BC6C25', '#4A4E69', '#9A031E'];
+        const hex = extraColors[state.palette.length % extraColors.length];
+        state.palette.push({
+          name: `Yarn (CC${state.palette.length})`,
+          hex,
+          pattern: 'solid',
+          patternHex: '#F4EFE6',
+        });
         state.activeColorIdx = state.palette.length - 1;
         renderPaletteUI();
         saveToStorage();
       });
 
-      // Selected Yarn Style (Base Color, Pattern Type, Pattern Color)
-      activeYarnBaseColor.addEventListener('input', e => {
-        const sw = state.palette[state.activeColorIdx];
-        if (!sw) return;
-        sw.hex = e.target.value.toUpperCase();
-        renderPaletteUI();
-        renderCanvas();
-        saveToStorage();
-      });
-
-      activeYarnPatternColor.addEventListener('input', e => {
-        const sw = state.palette[state.activeColorIdx];
-        if (!sw) return;
-        sw.patternHex = e.target.value.toUpperCase();
-        renderPaletteUI();
-        renderCanvas();
-        saveToStorage();
-      });
-
-      activeYarnPatternType.addEventListener('change', e => {
-        const sw = state.palette[state.activeColorIdx];
-        if (!sw) return;
-        pushHistory();
-        sw.pattern = e.target.value;
-        renderPaletteUI();
-        renderCanvas();
-        saveToStorage();
-      });
-
-      // Paint Scale & Repeat Preview
-      paintScaleRange.addEventListener('input', e => {
-        state.paintScale = Number(e.target.value);
-        paintScaleVal.textContent = `${state.paintScale}px`;
-        renderCanvas();
-        saveToStorage();
-      });
-
-      chkPaintRepeatPreview.addEventListener('change', e => {
-        state.paintRepeatPreview = e.target.checked;
-        renderCanvas();
-      });
-
-      // Grid Resize
+      // Grid size, repeat preview, shifts, flips, presets
       document.getElementById('btnResizeGrid').addEventListener('click', () => {
-        const newW = Math.max(4, Math.min(80, parseInt(inputGridW.value, 10) || 16));
-        const newH = Math.max(4, Math.min(80, parseInt(inputGridH.value, 10) || 16));
-        inputGridW.value = newW;
-        inputGridH.value = newH;
-        if (newW === state.width && newH === state.height) return;
-
-        pushHistory();
-        const newGrid = Array.from({ length: newH }, (_, r) =>
-          Array.from({ length: newW }, (_, c) =>
-            r < state.height && c < state.width ? state.grid[r][c] : 0
-          )
-        );
-        state.width = newW;
-        state.height = newH;
-        state.grid = newGrid;
-        state.selection = null;
-        syncUI();
-        renderCanvas();
-        saveToStorage();
-        showToast(`Resized repeat to ${newW}×${newH}`, 'success');
+        resizeGrid(Number(inputGridW.value), Number(inputGridH.value));
       });
 
-      // Shift / Wrap & Flip Pattern
-      function shiftPattern(dx, dy) {
-        pushHistory();
-        const newGrid = Array.from({ length: state.height }, () => Array(state.width).fill(0));
-        for (let r = 0; r < state.height; r++) {
-          for (let c = 0; c < state.width; c++) {
-            const nr = (r + dy + state.height) % state.height;
-            const nc = (c + dx + state.width) % state.width;
-            newGrid[nr][nc] = state.grid[r][c];
-          }
-        }
-        state.grid = newGrid;
+      chkPaintRepeatPreview.addEventListener('change', () => {
+        state.paintRepeatPreview = chkPaintRepeatPreview.checked;
         renderCanvas();
-        saveToStorage();
-      }
-
-      document.getElementById('btnShiftLeft').addEventListener('click', () => shiftPattern(-1, 0));
-      document.getElementById('btnShiftRight').addEventListener('click', () => shiftPattern(1, 0));
-      document.getElementById('btnShiftUp').addEventListener('click', () => shiftPattern(0, -1));
-      document.getElementById('btnShiftDown').addEventListener('click', () => shiftPattern(0, 1));
-
-      document.getElementById('btnFlipH').addEventListener('click', () => {
-        pushHistory();
-        state.grid = state.grid.map(row => row.slice().reverse());
-        renderCanvas();
-        saveToStorage();
       });
 
-      document.getElementById('btnFlipV').addEventListener('click', () => {
-        pushHistory();
-        state.grid = state.grid.slice().reverse();
-        renderCanvas();
-        saveToStorage();
-      });
+      document.getElementById('btnShiftLeft').addEventListener('click', () => shiftGrid(-1, 0));
+      document.getElementById('btnShiftRight').addEventListener('click', () => shiftGrid(1, 0));
+      document.getElementById('btnShiftUp').addEventListener('click', () => shiftGrid(0, -1));
+      document.getElementById('btnShiftDown').addEventListener('click', () => shiftGrid(0, 1));
+      document.getElementById('btnFlipH').addEventListener('click', () => flipGrid(true));
+      document.getElementById('btnFlipV').addEventListener('click', () => flipGrid(false));
 
-      // Load Starter Preset
       document.getElementById('btnLoadPreset').addEventListener('click', () => {
-        const val = document.getElementById('selectPreset').value;
+        const presetType = document.getElementById('selectPreset').value;
         showConfirm(
-          'Load Pattern Motif',
-          'Replace your current pattern grid with this starter motif?',
+          'Load Motif Preset?',
+          'This will replace your current pattern design (you can Undo afterwards).',
           () => {
             pushHistory();
-            const preset = createPreset(val);
-            state.width = preset.width;
-            state.height = preset.height;
-            state.palette = preset.palette;
-            state.grid = preset.grid;
+            const p = createPreset(presetType);
+            state.width = p.width;
+            state.height = p.height;
+            state.palette = p.palette;
+            state.grid = p.grid;
             state.checkedStitches = {};
+            state.activeKnitRow = 1;
             state.activeColorIdx = Math.min(1, state.palette.length - 1);
             state.selection = null;
             syncUI();
-            renderCanvas();
+            fitToView(false);
             saveToStorage();
-            showToast('Loaded motif', 'success');
+            showToast('Loaded motif preset', 'success');
           }
         );
       });
 
-      // Keyboard Shortcuts (Paint Mode)
+      // Keyboard shortcuts
       window.addEventListener('keydown', e => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
+        // Home key fits chart to view in either mode
+        if (e.key === 'Home') {
+          e.preventDefault();
+          fitToView(true);
+          return;
+        }
+
         if (state.mode !== 'paint') return;
 
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        const ctrl = e.ctrlKey || e.metaKey;
+        if (ctrl && e.key.toLowerCase() === 'z') {
           e.preventDefault();
           if (e.shiftKey) redo();
           else undo();
-        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        } else if (ctrl && e.key.toLowerCase() === 'y') {
           e.preventDefault();
           redo();
-        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x') {
+        } else if (ctrl && e.key.toLowerCase() === 'x') {
           if (state.selection) {
             e.preventDefault();
             cutSelection();
           }
-        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+        } else if (ctrl && e.key.toLowerCase() === 'c') {
           if (state.selection) {
             e.preventDefault();
             copySelection();
           }
-        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+        } else if (ctrl && e.key.toLowerCase() === 'v') {
           if (state.clipboard) {
             e.preventDefault();
-            setActiveTool('paste');
-            showToast('Click on the grid to place pasted motif');
+            startPasteMode();
           }
-        } else if (e.key.toLowerCase() === 'b') {
-          setActiveTool('pencil');
-        } else if (e.key.toLowerCase() === 'g') {
-          setActiveTool('fill');
-        } else if (e.key.toLowerCase() === 'i') {
-          setActiveTool('eyedropper');
-        } else if (e.key.toLowerCase() === 'm') {
-          setActiveTool('select');
-        } else if (e.key === 'Escape') {
-          state.selection = null;
-          if (state.activeTool === 'paste') setActiveTool('pencil');
-          updateSelectionButtons();
-          renderCanvas();
+        } else if (!ctrl) {
+          const k = e.key.toLowerCase();
+          if (k === 'b') setActiveTool('pencil');
+          else if (k === 'g') setActiveTool('fill');
+          else if (k === 'i') setActiveTool('eyedropper');
+          else if (k === 'm') setActiveTool('select');
+          else if (k === 'h') setActiveTool('pan');
+          else if (e.key === 'Escape') {
+            state.selection = null;
+            if (state.activeTool === 'paste') setActiveTool('pencil');
+            updateSelectionButtons();
+            renderCanvas();
+          }
         }
       });
 
       // ===================================================================
-      // DELAYED MOUSEOVER TOOLTIPS (1.5s DELAY FOR PAINT MODE TOOLS)
+      // DELAYED MOUSEOVER TOOLTIPS (1.5s DELAY FOR TOOLS)
       // ===================================================================
       (function initShortcutTooltips() {
         const tooltipEl = document.getElementById('customTooltip');
@@ -2344,7 +2701,6 @@
             shortcutEl.classList.add('hidden');
           }
 
-          // Make visible invisibly to measure dimensions
           tooltipEl.classList.remove('hidden');
           tooltipEl.classList.add('flex');
           tooltipEl.classList.add('opacity-0');
@@ -2414,7 +2770,6 @@
         const nameLower = (file.name || '').toLowerCase();
         const isJson = file.type === 'application/json' || nameLower.endsWith('.json');
 
-        // If the user picks an image or PDF from the top bar Load button, route it to the Pattern Importer
         if (!isJson) {
           e.target.value = '';
           handleMediaImportFile(file);
@@ -2436,7 +2791,7 @@
             state.checkedStitches = data.checkedStitches || {};
             state.activeColorIdx = 0;
             syncUI();
-            renderCanvas();
+            fitToView(false);
             saveToStorage();
             showToast('Pattern project loaded!', 'success');
           } catch (err) {
@@ -2495,9 +2850,6 @@
       document.getElementById('btnCloseImport').addEventListener('click', closeImportModal);
       document.getElementById('btnCancelImport').addEventListener('click', closeImportModal);
 
-      /**
-       * Helper to load an Image element from a File using FileReader (with ObjectURL fallback).
-       */
       function loadImageFromFile(file) {
         return new Promise((resolve, reject) => {
           const loadFromSrc = (src, revokeOnDone) => {
@@ -2527,13 +2879,9 @@
         });
       }
 
-      /**
-       * Unified handler for importing any image (PNG, JPG, WebP, GIF, BMP, SVG) or PDF file.
-       */
       async function handleMediaImportFile(file) {
         if (!file) return;
 
-        // Reset crop sliders on new file
         cropTop.value = 0;
         cropBottom.value = 0;
         cropLeft.value = 0;
@@ -2559,7 +2907,6 @@
                 disableWorker: pdfUseDisableWorker,
               }).promise;
             } catch (workerErr) {
-              // Retry without web worker if the environment blocked worker startup
               console.warn('PDF worker load failed, retrying without worker:', workerErr);
               pdfUseDisableWorker = true;
               pdf = await pdfjs.getDocument({
@@ -2599,7 +2946,6 @@
             sCanvas.width = w;
             sCanvas.height = h;
             const sCtx = sCanvas.getContext('2d', { willReadFrequently: true });
-            // Fill white background so transparent PNGs/SVGs don't turn black
             sCtx.fillStyle = '#FFFFFF';
             sCtx.fillRect(0, 0, w, h);
             sCtx.drawImage(img, 0, 0, w, h);
@@ -2614,7 +2960,6 @@
         }
       }
 
-      // File Input Handler (Supports Image & PDF)
       document.getElementById('inputImportMedia').addEventListener('change', async e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -2625,7 +2970,6 @@
         }
       });
 
-      // Drag & Drop support on the Import Pattern card
       const importDropZone = document.getElementById('importDropZone');
       if (importDropZone) {
         ['dragenter', 'dragover'].forEach(evt => {
@@ -2696,7 +3040,6 @@
         importState.debounceTimer = setTimeout(runImportPreview, 25);
       }
 
-      // Color helpers for K-Means Quantization
       function rgbToHex(r, g, b) {
         return (
           '#' +
@@ -2714,15 +3057,10 @@
         return dr * dr * 0.299 + dg * dg * 0.587 + db * db * 0.114;
       }
 
-      /**
-       * Fast deterministic K-Means++ color quantization to reduce image colors
-       * to a clean knit-ready yarn palette.
-       */
       function quantizePixels(pixels, k) {
         const n = pixels.length;
         if (n === 0) return { centroids: [[244, 239, 230]], assignments: [] };
 
-        // Pick initial centroids via farthest-point deterministic seeding
         const centroids = [pixels[0].slice()];
         while (centroids.length < k) {
           let bestIdx = 0;
@@ -2745,7 +3083,6 @@
         const actualK = centroids.length;
         const assignments = new Int32Array(n);
 
-        // Run 8 K-Means refinement iterations
         for (let iter = 0; iter < 8; iter++) {
           const sums = Array.from({ length: actualK }, () => [0, 0, 0, 0]);
           for (let i = 0; i < n; i++) {
@@ -2774,7 +3111,6 @@
           }
         }
 
-        // Sort palette from lightest to darkest for tidy yarn ordering
         const order = centroids
           .map((c, i) => ({ idx: i, lum: c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114 }))
           .sort((a, b) => b.lum - a.lum);
@@ -2792,16 +3128,11 @@
         return { centroids: sortedCentroids, assignments };
       }
 
-      /**
-       * Parses the cropped source image/PDF according to current modal sliders
-       * and updates both the crop overlay and the live knitting tile preview.
-       */
       function runImportPreview() {
         try {
           const src = importState.sourceCanvas;
           if (!src.width || !src.height) return;
 
-          // 1. Compute clamped crop rectangle
           const cTop = (Number(cropTop.value) / 100) * src.height;
           const cBot = (Number(cropBottom.value) / 100) * src.height;
           const cLeft = (Number(cropLeft.value) / 100) * src.width;
@@ -2812,25 +3143,21 @@
           const cropW = Math.max(1, Math.min(src.width - cropX, Math.floor(src.width - cLeft - cRight)));
           const cropH = Math.max(1, Math.min(src.height - cropY, Math.floor(src.height - cTop - cBot)));
 
-          // 2. Draw source preview with visual crop frame
           importSourceCanvas.width = src.width;
           importSourceCanvas.height = src.height;
           const sCtx = importSourceCanvas.getContext('2d');
           sCtx.drawImage(src, 0, 0);
 
-          // Dim outside crop area
           sCtx.fillStyle = 'rgba(0, 0, 0, 0.45)';
           sCtx.fillRect(0, 0, src.width, cropY);
           sCtx.fillRect(0, cropY + cropH, src.width, src.height - (cropY + cropH));
           sCtx.fillRect(0, cropY, cropX, cropH);
           sCtx.fillRect(cropX + cropW, cropY, src.width - (cropX + cropW), cropH);
 
-          // Highlight crop rectangle
           sCtx.strokeStyle = '#C2593F';
           sCtx.lineWidth = Math.max(2, src.width * 0.006);
           sCtx.strokeRect(cropX, cropY, cropW, cropH);
 
-          // 3. Sample cropped region into target W x H grid
           const targetW = Number(impWidth.value);
           const targetH = Number(impHeight.value);
           const maxColors = Number(impColors.value);
@@ -2857,7 +3184,6 @@
                 gg = srcData[idx + 1];
                 bb = srcData[idx + 2];
               } else {
-                // Area average
                 const x0 = Math.floor((c / targetW) * cropW);
                 const x1 = Math.max(x0 + 1, Math.floor(((c + 1) / targetW) * cropW));
                 const y0 = Math.floor((r / targetH) * cropH);
@@ -2879,7 +3205,6 @@
                 }
               }
 
-              // Apply brightness & contrast adjustments
               rr = Math.max(0, Math.min(255, contrastFactor * (rr - 128) + 128 + brightnessVal));
               gg = Math.max(0, Math.min(255, contrastFactor * (gg - 128) + 128 + brightnessVal));
               bb = Math.max(0, Math.min(255, contrastFactor * (bb - 128) + 128 + brightnessVal));
@@ -2888,12 +3213,10 @@
             }
           }
 
-          // 4. Quantize to yarn palette
           const { centroids, assignments } = quantizePixels(pixels, maxColors);
           const grid = Array.from({ length: targetH }, () => Array(targetW).fill(0));
 
           if (dither === 'floyd') {
-            // Floyd-Steinberg error diffusion onto quantized centroids
             const buf = pixels.map(p => p.slice());
             for (let r = 0; r < targetH; r++) {
               for (let c = 0; c < targetW; c++) {
@@ -2946,7 +3269,6 @@
           importState.parsedGrid = grid;
           importState.parsedPalette = palette;
 
-          // 5. Render live square-tile preview canvas
           const cellPx = Math.max(4, Math.min(18, Math.floor(320 / Math.max(targetW, targetH))));
           importPreviewCanvas.width = targetW * cellPx;
           importPreviewCanvas.height = targetH * cellPx;
@@ -2975,7 +3297,6 @@
             }
           }
 
-          // 6. Render extracted palette swatches
           const palEl = document.getElementById('importExtractedPalette');
           palEl.innerHTML = '';
           palette.forEach(sw => {
@@ -2990,7 +3311,6 @@
         }
       }
 
-      // Wire up real-time import slider listeners
       impWidth.addEventListener('input', () => {
         const w = Number(impWidth.value);
         document.getElementById('importWidthVal').textContent = w;
@@ -3047,7 +3367,6 @@
         scheduleImportPreview();
       });
 
-      // PDF Page navigation
       impPdfPage.addEventListener('change', () => {
         const p = Number(impPdfPage.value);
         importState.pdfPage = p;
@@ -3073,7 +3392,6 @@
         }
       });
 
-      // Confirm Import
       document.getElementById('btnConfirmImport').addEventListener('click', () => {
         if (!importState.parsedGrid || !importState.parsedPalette) return;
         pushHistory();
@@ -3088,7 +3406,7 @@
 
         closeImportModal();
         syncUI();
-        renderCanvas();
+        fitToView(false);
         saveToStorage();
         showToast(`Imported ${state.width}×${state.height} pattern (${state.palette.length} colors)`, 'success');
       });
@@ -3096,8 +3414,11 @@
       // ===================================================================
       // INITIALIZE APP
       // ===================================================================
-      loadFromStorage();
+      const loadedSaved = loadFromStorage();
       setMode('knit'); // Knit Mode is the default mode
+      if (!loadedSaved) {
+        requestAnimationFrame(() => fitToView(false));
+      }
     })();
   </script>
 </body>
