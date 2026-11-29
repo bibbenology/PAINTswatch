@@ -1,0 +1,2946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PAINTswatch — Colorwork Knitting Pattern Designer</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            yarn: {
+              bg: '#F7F5F0',
+              surface: '#FFFFFF',
+              border: '#E5E0D8',
+              ink: '#262320',
+              muted: '#6E675F',
+              accent: '#C2593F',
+              accentHover: '#A84730',
+              knit: '#2F6F5E',
+              knitHover: '#24584A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- PDF.js for client-side PDF pattern importing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body class="bg-yarn-bg text-yarn-ink font-sans antialiased min-h-screen flex flex-col selection:bg-yarn-accent/20">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="bg-yarn-surface border-b border-yarn-border sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-yarn-ink flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+          <!-- Custom 2x2 Swatch Tile Icon -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="8" height="8" rx="1.5" fill="#C2593F" />
+            <rect x="13" y="3" width="8" height="8" rx="1.5" fill="#F7F5F0" />
+            <rect x="3" y="13" width="8" height="8" rx="1.5" fill="#E8B86D" />
+            <rect x="13" y="13" width="8" height="8" rx="1.5" fill="#2F6F5E" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none">
+            PAINT<span class="font-normal text-yarn-muted">swatch</span>
+          </h1>
+          <p class="text-[11px] text-yarn-muted hidden sm:block mt-0.5">Colorwork Knitting Pattern Designer</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher (Knit Mode is Default) -->
+      <div class="flex items-center bg-yarn-bg p-1 rounded-xl border border-yarn-border" role="tablist" aria-label="Workspace Mode">
+        <button id="btnModeKnit" role="tab" aria-selected="true"
+          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-yarn-knit text-white shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          Knit Mode
+        </button>
+        <button id="btnModePaint" role="tab" aria-selected="false"
+          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-yarn-muted hover:text-yarn-ink">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+          Paint Mode
+        </button>
+      </div>
+
+      <!-- Global Utility Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnSaveJson" title="Save pattern project (.json)"
+          class="px-2.5 py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-medium text-yarn-ink transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-yarn-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden md:inline">Save</span>
+        </button>
+
+        <label title="Load pattern project (.json)"
+          class="cursor-pointer px-2.5 py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-medium text-yarn-ink transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-yarn-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden md:inline">Load</span>
+          <input id="inputLoadJson" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <button id="btnExportPng" title="Export chart as PNG image"
+          class="px-2.5 py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-medium text-yarn-ink transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-yarn-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="hidden md:inline">PNG</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE LAYOUT                                                 -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 flex flex-col lg:flex-row gap-4 overflow-hidden">
+
+    <!-- LEFT SIDEBAR: MODE-SPECIFIC CONTROLS -->
+    <aside class="w-full lg:w-80 shrink-0 flex flex-col gap-3.5 order-2 lg:order-1">
+
+      <!-- =============================================================== -->
+      <!-- KNIT MODE PANEL (Default)                                       -->
+      <!-- =============================================================== -->
+      <section id="panelKnit" class="flex flex-col gap-3.5">
+
+        <!-- Status Banner -->
+        <div class="bg-yarn-knit/10 border border-yarn-knit/25 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-yarn-knit flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-yarn-knit"></span>
+              Knit Mode Active
+            </span>
+            <span id="knitProgressText" class="text-xs font-bold text-yarn-knit">0%</span>
+          </div>
+          <p class="text-xs text-yarn-muted leading-relaxed">
+            Pattern is locked. Tap or drag across stitches to check them off (grey out) as you knit.
+          </p>
+          <!-- Progress Bar -->
+          <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden mt-2.5 border border-yarn-knit/15">
+            <div id="knitProgressBar" class="h-full bg-yarn-knit transition-all duration-200 rounded-full" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-yarn-muted mt-1.5">
+            <span id="knitStitchesCount">0 / 0 stitches</span>
+            <span id="knitRepeatDim">16 × 16 repeat</span>
+          </div>
+        </div>
+
+        <!-- Scale & Tiling Controls -->
+        <div class="bg-yarn-surface border border-yarn-border rounded-2xl p-4 shadow-sm flex flex-col gap-3.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-muted">Scale &amp; Repeat Tiling</h2>
+
+          <!-- Tile Zoom / Scale -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="knitScaleRange" class="font-medium text-yarn-ink">Stitch Scale</label>
+              <span id="knitScaleVal" class="font-mono text-yarn-muted">28px</span>
+            </div>
+            <input id="knitScaleRange" type="range" min="10" max="64" value="28"
+              class="w-full accent-yarn-knit cursor-pointer" />
+          </div>
+
+          <!-- Horizontal Repeats -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="knitRepeatX" class="font-medium text-yarn-ink">Tile Across</label>
+                <span id="knitRepeatXVal" class="font-mono font-semibold text-yarn-knit">2×</span>
+              </div>
+              <input id="knitRepeatX" type="range" min="1" max="6" value="2"
+                class="w-full accent-yarn-knit cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="knitRepeatY" class="font-medium text-yarn-ink">Tile Down</label>
+                <span id="knitRepeatYVal" class="font-mono font-semibold text-yarn-knit">2×</span>
+              </div>
+              <input id="knitRepeatY" type="range" min="1" max="6" value="2"
+                class="w-full accent-yarn-knit cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- View Toggles -->
+          <div class="pt-1 border-t border-yarn-border/70 flex flex-col gap-2">
+            <label class="flex items-center justify-between text-xs cursor-pointer">
+              <span class="text-yarn-ink font-medium">Show Repeat Borders</span>
+              <input id="chkShowRepeatLines" type="checkbox" checked class="w-4 h-4 rounded accent-yarn-knit cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between text-xs cursor-pointer">
+              <span class="text-yarn-ink font-medium">Show Chart Numbers</span>
+              <input id="chkShowNumbersKnit" type="checkbox" checked class="w-4 h-4 rounded accent-yarn-knit cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between text-xs cursor-pointer">
+              <span class="text-yarn-ink font-medium">Sync Check-off Across Repeats</span>
+              <input id="chkSyncRepeats" type="checkbox" class="w-4 h-4 rounded accent-yarn-knit cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Quick Row Tracking Controls -->
+        <div class="bg-yarn-surface border border-yarn-border rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-muted">Row Tracker</h2>
+            <span id="activeRowBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-yarn-bg border border-yarn-border text-yarn-ink">Row 1</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnCheckRow"
+              class="py-2 px-3 rounded-xl bg-yarn-knit hover:bg-yarn-knitHover text-white text-xs font-semibold transition-colors shadow-sm">
+              Check Row &amp; Next ↑
+            </button>
+            <button id="btnUncheckRow"
+              class="py-2 px-3 rounded-xl bg-yarn-bg hover:bg-yarn-border/60 text-yarn-ink border border-yarn-border text-xs font-semibold transition-colors">
+              Uncheck Row
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnRowDown" class="flex-1 py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-medium">↓ Prev Row</button>
+            <button id="btnRowUp" class="flex-1 py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-medium">↑ Next Row</button>
+          </div>
+
+          <button id="btnResetProgress"
+            class="w-full py-1.5 rounded-lg text-xs font-medium text-yarn-accent hover:bg-yarn-accent/10 border border-transparent hover:border-yarn-accent/20 transition-colors">
+            Reset All Checked Stitches
+          </button>
+        </div>
+
+        <!-- Yarn Legend (Read-only in Knit Mode) -->
+        <div class="bg-yarn-surface border border-yarn-border rounded-2xl p-4 shadow-sm">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-muted mb-2.5">Yarn Legend (1 Repeat)</h2>
+          <div id="knitLegendList" class="flex flex-col gap-1.5"></div>
+        </div>
+
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PAINT MODE PANEL (Designer)                                     -->
+      <!-- =============================================================== -->
+      <section id="panelPaint" class="hidden flex-col gap-3.5">
+
+        <!-- Drawing Tools -->
+        <div class="bg-yarn-surface border border-yarn-border rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-muted">Paint Tools</h2>
+            <div class="flex items-center gap-1">
+              <button id="btnUndo" data-tooltip="Undo" data-shortcut="Ctrl+Z" disabled
+                class="p-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg disabled:opacity-40 text-yarn-ink transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                </svg>
+              </button>
+              <button id="btnRedo" data-tooltip="Redo" data-shortcut="Ctrl+Y" disabled
+                class="p-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg disabled:opacity-40 text-yarn-ink transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Tool Buttons -->
+          <div class="grid grid-cols-4 gap-1.5" id="toolButtonGroup">
+            <button data-tool="pencil" data-tooltip="Paint Stitch" data-shortcut="B"
+              class="tool-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-[11px] font-semibold transition-all bg-yarn-accent text-white border-yarn-accent shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+              Paint
+            </button>
+            <button data-tool="fill" data-tooltip="Flood Fill" data-shortcut="G"
+              class="tool-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-[11px] font-semibold transition-all bg-white text-yarn-ink border-yarn-border hover:bg-yarn-bg">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11l-8-8-8.6 8.6a2 2 0 000 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11zM5 2l5 5M2 13h15M22 20a2 2 0 11-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4z" />
+              </svg>
+              Fill
+            </button>
+            <button data-tool="eyedropper" data-tooltip="Pick Color" data-shortcut="I"
+              class="tool-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-[11px] font-semibold transition-all bg-white text-yarn-ink border-yarn-border hover:bg-yarn-bg">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+              </svg>
+              Pick
+            </button>
+            <button data-tool="select" data-tooltip="Select Area" data-shortcut="M"
+              class="tool-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-[11px] font-semibold transition-all bg-white text-yarn-ink border-yarn-border hover:bg-yarn-bg">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" d="M4 4h16v16H4z" />
+              </svg>
+              Select
+            </button>
+          </div>
+
+          <!-- Selection Actions (Cut / Copy / Paste / Clear Selection) -->
+          <div id="selectionActionBar" class="grid grid-cols-4 gap-1.5 pt-2 border-t border-yarn-border/70">
+            <button id="btnCutSel" disabled data-tooltip="Cut Selection" data-shortcut="Ctrl+X"
+              class="py-1.5 px-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg disabled:opacity-40 text-[11px] font-semibold text-yarn-ink transition-colors">
+              Cut
+            </button>
+            <button id="btnCopySel" disabled data-tooltip="Copy Selection" data-shortcut="Ctrl+C"
+              class="py-1.5 px-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg disabled:opacity-40 text-[11px] font-semibold text-yarn-ink transition-colors">
+              Copy
+            </button>
+            <button id="btnPasteSel" disabled data-tooltip="Paste Selection" data-shortcut="Ctrl+V"
+              class="py-1.5 px-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg disabled:opacity-40 text-[11px] font-semibold text-yarn-ink transition-colors">
+              Paste
+            </button>
+            <button id="btnClearSel" disabled data-tooltip="Deselect" data-shortcut="Esc"
+              class="py-1.5 px-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg disabled:opacity-40 text-[11px] font-semibold text-yarn-muted transition-colors">
+              Clear
+            </button>
+          </div>
+
+          <!-- Symmetry Toggles -->
+          <div class="flex items-center gap-2 pt-2 border-t border-yarn-border/70">
+            <span class="text-[11px] font-semibold text-yarn-muted">Mirror:</span>
+            <button id="btnMirrorH" class="flex-1 py-1 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-[11px] font-medium text-yarn-ink transition-colors">
+              ↔ Horiz
+            </button>
+            <button id="btnMirrorV" class="flex-1 py-1 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-[11px] font-medium text-yarn-ink transition-colors">
+              ↕ Vert
+            </button>
+          </div>
+        </div>
+
+        <!-- Import Image / PDF Card -->
+        <div class="bg-gradient-to-br from-yarn-accent/10 to-amber-50 border border-yarn-accent/25 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-accent">Import Pattern</h2>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/80 text-yarn-accent border border-yarn-accent/20">IMG / PDF</span>
+          </div>
+          <p class="text-[11px] text-yarn-muted mb-2.5 leading-relaxed">
+            Parse an image or PDF chart into a square-tile knitting repeat with live preview settings.
+          </p>
+          <label class="w-full cursor-pointer py-2 px-3 rounded-xl bg-yarn-accent hover:bg-yarn-accentHover text-white text-xs font-semibold transition-colors shadow-sm flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Choose Image or PDF
+            <input id="inputImportMedia" type="file" accept="image/*,.pdf,application/pdf" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Yarn Palette -->
+        <div class="bg-yarn-surface border border-yarn-border rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-muted">Yarn Palette</h2>
+            <button id="btnAddColor" class="text-xs font-semibold text-yarn-accent hover:underline">+ Add Yarn</button>
+          </div>
+          <div id="paletteList" class="grid grid-cols-2 gap-1.5"></div>
+
+          <!-- Active Yarn Texture / Pattern Editor -->
+          <div id="activeYarnEditor" class="pt-3 border-t border-yarn-border/70 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-yarn-muted">Selected Yarn Style</span>
+              <span id="activeYarnNameLabel" class="text-[11px] font-semibold text-yarn-ink truncate max-w-[130px]"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 p-1.5 rounded-lg border border-yarn-border bg-yarn-bg/50 cursor-pointer">
+                <input id="activeYarnBaseColor" type="color" class="w-6 h-6 rounded cursor-pointer border border-black/15 bg-transparent shrink-0" />
+                <span class="text-[11px] font-medium text-yarn-ink">Base</span>
+              </label>
+
+              <label id="activeYarnPatternColorWrap" class="flex items-center gap-2 p-1.5 rounded-lg border border-yarn-border bg-yarn-bg/50 cursor-pointer transition-opacity">
+                <input id="activeYarnPatternColor" type="color" class="w-6 h-6 rounded cursor-pointer border border-black/15 bg-transparent shrink-0" />
+                <span class="text-[11px] font-medium text-yarn-ink">Pattern</span>
+              </label>
+            </div>
+
+            <div>
+              <label for="activeYarnPatternType" class="block text-[11px] font-medium text-yarn-muted mb-1">Yarn Pattern Overlay</label>
+              <select id="activeYarnPatternType"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-yarn-border bg-white text-xs text-yarn-ink focus:outline-none focus:ring-2 focus:ring-yarn-accent/40">
+                <option value="solid">Solid (No Pattern)</option>
+                <option value="dots">Dots (Speckled / Tweed)</option>
+                <option value="stripe-diag">Diagonal Stripes (/)</option>
+                <option value="stripe-diag-rev">Diagonal Stripes (\)</option>
+                <option value="stripe-vert">Vertical Stripes (|)</option>
+                <option value="stripe-horiz">Horizontal Stripes (—)</option>
+                <option value="cross">Marled Crosshatch (✕)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid Dimensions, Shift & Presets -->
+        <div class="bg-yarn-surface border border-yarn-border rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-muted">Repeat Grid &amp; Patterns</h2>
+
+          <!-- Grid Size -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="inputGridW" class="block text-[11px] font-medium text-yarn-muted mb-1">Stitches (W)</label>
+              <input id="inputGridW" type="number" min="4" max="80" value="16"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-yarn-border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-yarn-accent/40" />
+            </div>
+            <div>
+              <label for="inputGridH" class="block text-[11px] font-medium text-yarn-muted mb-1">Rows (H)</label>
+              <input id="inputGridH" type="number" min="4" max="80" value="16"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-yarn-border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-yarn-accent/40" />
+            </div>
+          </div>
+          <button id="btnResizeGrid"
+            class="w-full py-1.5 rounded-lg bg-yarn-bg hover:bg-yarn-border/60 border border-yarn-border text-xs font-semibold text-yarn-ink transition-colors">
+            Apply Grid Size
+          </button>
+
+          <!-- Paint Mode Zoom & Live Repeat Preview -->
+          <div class="pt-2 border-t border-yarn-border/70 flex flex-col gap-2">
+            <div class="flex justify-between text-xs">
+              <label for="paintScaleRange" class="font-medium text-yarn-ink">Tile Size</label>
+              <span id="paintScaleVal" class="font-mono text-yarn-muted">28px</span>
+            </div>
+            <input id="paintScaleRange" type="range" min="10" max="56" value="28"
+              class="w-full accent-yarn-accent cursor-pointer" />
+
+            <label class="flex items-center justify-between text-xs cursor-pointer mt-1">
+              <span class="text-yarn-ink font-medium">Live 2×2 Repeat Preview</span>
+              <input id="chkPaintRepeatPreview" type="checkbox" class="w-4 h-4 rounded accent-yarn-accent cursor-pointer" />
+            </label>
+          </div>
+
+          <!-- Shift & Transform Pattern -->
+          <div class="pt-2 border-t border-yarn-border/70">
+            <span class="block text-[11px] font-medium text-yarn-muted mb-1.5">Shift / Wrap Repeat</span>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button id="btnShiftLeft" title="Shift Left" class="py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-bold">←</button>
+              <button id="btnShiftUp" title="Shift Up" class="py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-bold">↑</button>
+              <button id="btnShiftDown" title="Shift Down" class="py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-bold">↓</button>
+              <button id="btnShiftRight" title="Shift Right" class="py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-bold">→</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+              <button id="btnFlipH" class="py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-[11px] font-medium">Flip Horiz</button>
+              <button id="btnFlipV" class="py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-[11px] font-medium">Flip Vert</button>
+            </div>
+          </div>
+
+          <!-- Starter Motif Presets -->
+          <div class="pt-2 border-t border-yarn-border/70">
+            <label for="selectPreset" class="block text-[11px] font-medium text-yarn-muted mb-1">Load Colorwork Motif</label>
+            <div class="flex gap-1.5">
+              <select id="selectPreset"
+                class="flex-1 px-2.5 py-1.5 rounded-lg border border-yarn-border bg-white text-xs text-yarn-ink focus:outline-none">
+                <option value="norwegian">Nordic Star (16×16)</option>
+                <option value="fairisle">Fair Isle Diamonds (16×16)</option>
+                <option value="houndstooth">Classic Houndstooth (12×12)</option>
+                <option value="waves">Ocean Waves (16×12)</option>
+                <option value="blank">Blank Canvas</option>
+              </select>
+              <button id="btnLoadPreset" class="px-3 py-1.5 rounded-lg bg-yarn-ink text-white text-xs font-semibold hover:opacity-90">Load</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </aside>
+
+    <!-- RIGHT MAIN CANVAS VIEWPORT -->
+    <section class="flex-1 bg-yarn-surface border border-yarn-border rounded-2xl shadow-sm flex flex-col min-h-[55vh] lg:min-h-[calc(100vh-105px)] overflow-hidden order-1 lg:order-2">
+
+      <!-- Canvas Top Info Bar -->
+      <div class="px-4 py-2.5 border-b border-yarn-border bg-yarn-bg/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span id="canvasModePill" class="px-2 py-0.5 rounded-full font-semibold bg-yarn-knit/15 text-yarn-knit">Knit Mode</span>
+          <span id="canvasDimInfo" class="text-yarn-muted font-mono">16 sts × 16 rows</span>
+        </div>
+        <div class="flex items-center gap-3 text-yarn-muted">
+          <span id="hoverCoords" class="font-mono text-[11px] min-w-[110px] text-right">Hover a stitch</span>
+        </div>
+      </div>
+
+      <!-- Scrollable Canvas Container -->
+      <div id="canvasViewport" class="flex-1 overflow-auto p-4 sm:p-8 flex items-center justify-center bg-[radial-gradient(#E2DCD2_1px,transparent_1px)] [background-size:16px_16px] touch-none sm:touch-auto">
+        <div class="relative inline-block shadow-md rounded-lg bg-white p-2 border border-yarn-border">
+          <canvas id="swatchCanvas" class="block cursor-pointer rounded"></canvas>
+        </div>
+      </div>
+
+      <!-- Canvas Footer Hint -->
+      <div class="px-4 py-2 border-t border-yarn-border bg-yarn-bg/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-yarn-muted">
+        <span id="canvasHint">Tip: Click or drag stitches to grey them out as you knit. Rows read bottom-to-top, stitches right-to-left.</span>
+        <span class="font-medium">Auto-saved locally</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: REAL-TIME IMAGE / PDF PATTERN IMPORT PREVIEW                 -->
+  <!-- ===================================================================== -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-5">
+    <div class="bg-yarn-surface border border-yarn-border rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-yarn-border flex items-center justify-between bg-yarn-bg/60">
+        <div>
+          <h2 class="text-base font-bold text-yarn-ink">Import Pattern Preview</h2>
+          <p id="importFileName" class="text-xs text-yarn-muted">Adjust parsing parameters — preview updates in real time</p>
+        </div>
+        <button id="btnCloseImport" class="p-1.5 rounded-lg hover:bg-yarn-border/50 text-yarn-muted hover:text-yarn-ink">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Left: Real-Time Visual Previews (Source + Parsed Grid) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Source Image / PDF Canvas -->
+            <div class="bg-yarn-bg rounded-xl border border-yarn-border p-3 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-yarn-muted">Source &amp; Crop Area</span>
+                <span id="importSourceDims" class="text-[10px] font-mono text-yarn-muted"></span>
+              </div>
+              <div class="flex-1 flex items-center justify-center min-h-[200px] bg-white rounded-lg border border-yarn-border/70 p-2 overflow-hidden">
+                <canvas id="importSourceCanvas" class="max-w-full max-h-[260px] object-contain"></canvas>
+              </div>
+            </div>
+
+            <!-- Live Parsed Knitting Chart Preview -->
+            <div class="bg-yarn-bg rounded-xl border border-yarn-border p-3 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-yarn-accent">Live Parsed Pattern</span>
+                <span id="importParsedDims" class="text-[10px] font-mono text-yarn-muted"></span>
+              </div>
+              <div class="flex-1 flex items-center justify-center min-h-[200px] bg-white rounded-lg border border-yarn-border/70 p-2 overflow-hidden">
+                <canvas id="importPreviewCanvas" class="max-w-full max-h-[260px] object-contain"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Extracted Yarn Colors Preview -->
+          <div class="bg-yarn-bg rounded-xl border border-yarn-border p-3">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-yarn-muted mb-2">Extracted Yarn Palette</span>
+            <div id="importExtractedPalette" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Right: Parsing Parameters & Settings -->
+        <div class="lg:col-span-5 flex flex-col gap-3.5 text-xs">
+
+          <!-- PDF Page Selector (Hidden for standard images) -->
+          <div id="pdfPageControl" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="importPdfPage" class="font-bold text-amber-900">PDF Page</label>
+              <span id="importPdfPageLabel" class="font-mono text-amber-800">Page 1 of 1</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnPdfPrev" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-semibold hover:bg-amber-100">← Prev</button>
+              <input id="importPdfPage" type="range" min="1" max="1" value="1" class="flex-1 accent-amber-600" />
+              <button id="btnPdfNext" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-semibold hover:bg-amber-100">Next →</button>
+            </div>
+          </div>
+
+          <!-- Target Grid Dimensions -->
+          <div class="bg-yarn-bg/70 border border-yarn-border rounded-xl p-3 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-yarn-ink">Target Pattern Size</span>
+              <label class="flex items-center gap-1.5 text-[11px] text-yarn-muted cursor-pointer">
+                <input id="importLockAspect" type="checkbox" checked class="rounded accent-yarn-accent" />
+                Lock Aspect
+              </label>
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5">
+                <label for="importWidth">Width (Stitches)</label>
+                <span id="importWidthVal" class="font-mono font-semibold">24</span>
+              </div>
+              <input id="importWidth" type="range" min="6" max="80" value="24" class="w-full accent-yarn-accent" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-0.5">
+                <label for="importHeight">Height (Rows)</label>
+                <span id="importHeightVal" class="font-mono font-semibold">24</span>
+              </div>
+              <input id="importHeight" type="range" min="6" max="80" value="24" class="w-full accent-yarn-accent" />
+            </div>
+          </div>
+
+          <!-- Color & Sampling Settings -->
+          <div class="bg-yarn-bg/70 border border-yarn-border rounded-xl p-3 flex flex-col gap-2.5">
+            <span class="font-bold text-yarn-ink">Color &amp; Sampling</span>
+            <div>
+              <div class="flex justify-between mb-0.5">
+                <label for="importColors">Max Yarn Colors</label>
+                <span id="importColorsVal" class="font-mono font-semibold">4</span>
+              </div>
+              <input id="importColors" type="range" min="2" max="12" value="4" class="w-full accent-yarn-accent" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="importSampling" class="block text-[11px] text-yarn-muted mb-1">Sampling Mode</label>
+                <select id="importSampling" class="w-full px-2 py-1.5 rounded-lg border border-yarn-border bg-white text-xs">
+                  <option value="average">Area Average (Photos)</option>
+                  <option value="center">Center Pixel (Charts)</option>
+                </select>
+              </div>
+              <div>
+                <label for="importDither" class="block text-[11px] text-yarn-muted mb-1">Dithering</label>
+                <select id="importDither" class="w-full px-2 py-1.5 rounded-lg border border-yarn-border bg-white text-xs">
+                  <option value="none">None (Clean Blocks)</option>
+                  <option value="floyd">Floyd-Steinberg</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <label for="importContrast">Contrast</label>
+                  <span id="importContrastVal" class="font-mono">0</span>
+                </div>
+                <input id="importContrast" type="range" min="-80" max="80" value="0" class="w-full accent-yarn-accent" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5">
+                  <label for="importBrightness">Brightness</label>
+                  <span id="importBrightnessVal" class="font-mono">0</span>
+                </div>
+                <input id="importBrightness" type="range" min="-80" max="80" value="0" class="w-full accent-yarn-accent" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Crop Margins (Super helpful for PDFs with page text) -->
+          <div class="bg-yarn-bg/70 border border-yarn-border rounded-xl p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-yarn-ink">Crop Margins (%)</span>
+              <button id="btnResetCrop" class="text-[11px] text-yarn-accent hover:underline">Reset</button>
+            </div>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
+              <div>
+                <div class="flex justify-between text-[11px]"><span>Top</span><span id="cropTopVal" class="font-mono">0%</span></div>
+                <input id="cropTop" type="range" min="0" max="45" value="0" class="w-full accent-yarn-accent" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px]"><span>Bottom</span><span id="cropBottomVal" class="font-mono">0%</span></div>
+                <input id="cropBottom" type="range" min="0" max="45" value="0" class="w-full accent-yarn-accent" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px]"><span>Left</span><span id="cropLeftVal" class="font-mono">0%</span></div>
+                <input id="cropLeft" type="range" min="0" max="45" value="0" class="w-full accent-yarn-accent" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px]"><span>Right</span><span id="cropRightVal" class="font-mono">0%</span></div>
+                <input id="cropRight" type="range" min="0" max="45" value="0" class="w-full accent-yarn-accent" />
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-yarn-border bg-yarn-bg/60 flex items-center justify-end gap-2.5">
+        <button id="btnCancelImport" class="px-4 py-2 rounded-xl border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-semibold text-yarn-ink">
+          Cancel
+        </button>
+        <button id="btnConfirmImport" class="px-5 py-2 rounded-xl bg-yarn-accent hover:bg-yarn-accentHover text-white text-xs font-semibold shadow-sm transition-colors">
+          Confirm &amp; Import Pattern
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CUSTOM CONFIRMATION DIALOG (Replaces browser confirm())      -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4">
+    <div class="bg-yarn-surface border border-yarn-border rounded-2xl shadow-xl w-full max-w-sm p-5">
+      <h3 id="confirmTitle" class="text-sm font-bold text-yarn-ink mb-1.5">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-yarn-muted leading-relaxed mb-4"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" class="px-3.5 py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-semibold">Cancel</button>
+        <button id="btnConfirmOk" class="px-3.5 py-1.5 rounded-lg bg-yarn-accent hover:bg-yarn-accentHover text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                          -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- DELAYED KEYBOARD SHORTCUT TOOLTIP (1.5s hover delay)                  -->
+  <!-- ===================================================================== -->
+  <div id="customTooltip" role="tooltip"
+    class="fixed z-50 hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-yarn-ink text-white text-[11px] font-medium shadow-lg pointer-events-none transition-opacity duration-150 opacity-0 whitespace-nowrap">
+    <span id="tooltipLabel"></span>
+    <kbd id="tooltipShortcut" class="px-1.5 py-0.5 rounded bg-white/15 border border-white/20 font-mono text-[10px] font-semibold tracking-wide"></kbd>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Configure PDF.js worker safely
+      try {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+      } catch (err) {
+        console.warn('PDF.js worker configuration warning:', err);
+      }
+
+      // ===================================================================
+      // CONSTANTS & PRESET COLORWORK PATTERNS
+      // ===================================================================
+      const STORAGE_KEY = 'paintswatch_state_v1';
+      const MAX_HISTORY = 40;
+
+      const PATTERN_LABELS = {
+        solid: 'Solid',
+        dots: 'Dots',
+        'stripe-diag': 'Diag /',
+        'stripe-diag-rev': 'Diag \\',
+        'stripe-vert': 'Vertical',
+        'stripe-horiz': 'Horiz',
+        cross: 'Marled',
+      };
+
+      const DEFAULT_PALETTE = [
+        { name: 'Cream (MC)', hex: '#F4EFE6', pattern: 'solid', patternHex: '#262320' },
+        { name: 'Deep Navy (CC1)', hex: '#243B55', pattern: 'solid', patternHex: '#F4EFE6' },
+        { name: 'Terracotta (CC2)', hex: '#C2593F', pattern: 'solid', patternHex: '#F4EFE6' },
+        { name: 'Mustard (CC3)', hex: '#DDA15E', pattern: 'solid', patternHex: '#262320' },
+        { name: 'Pine (CC4)', hex: '#2F6F5E', pattern: 'solid', patternHex: '#F4EFE6' },
+      ];
+
+      /**
+       * Ensures every palette swatch has valid pattern fields for backward compatibility.
+       */
+      function normalizeSwatch(swatch) {
+        return {
+          name: swatch.name || 'Yarn',
+          hex: swatch.hex || '#F4EFE6',
+          pattern: swatch.pattern || 'solid',
+          patternHex: swatch.patternHex || '#262320',
+        };
+      }
+
+      /**
+       * Generates inline CSS background styling to preview a yarn's color + pattern in UI swatches.
+       */
+      function getSwatchPreviewStyle(swatch) {
+        const s = normalizeSwatch(swatch);
+        const h = s.hex;
+        const p = s.patternHex;
+        switch (s.pattern) {
+          case 'dots':
+            return `background-color:${h};background-image:radial-gradient(${p} 22%,transparent 24%),radial-gradient(${p} 22%,transparent 24%);background-size:10px 10px;background-position:0 0,5px 5px;`;
+          case 'stripe-diag':
+            return `background:repeating-linear-gradient(-45deg,${h},${h} 3px,${p} 3px,${p} 5.5px);`;
+          case 'stripe-diag-rev':
+            return `background:repeating-linear-gradient(45deg,${h},${h} 3px,${p} 3px,${p} 5.5px);`;
+          case 'stripe-vert':
+            return `background:repeating-linear-gradient(90deg,${h},${h} 3px,${p} 3px,${p} 5.5px);`;
+          case 'stripe-horiz':
+            return `background:repeating-linear-gradient(0deg,${h},${h} 3px,${p} 3px,${p} 5.5px);`;
+          case 'cross':
+            return `background-color:${h};background-image:repeating-linear-gradient(-45deg,transparent,transparent 3px,${p} 3px,${p} 4.5px),repeating-linear-gradient(45deg,transparent,transparent 3px,${p} 3px,${p} 4.5px);`;
+          default:
+            return `background-color:${h};`;
+        }
+      }
+
+      /**
+       * Renders a single yarn tile onto a 2D canvas context with its base color and optional pattern overlay.
+       */
+      function drawTileFill(targetCtx, x, y, size, swatch) {
+        const s = normalizeSwatch(swatch);
+        targetCtx.fillStyle = s.hex;
+        targetCtx.fillRect(x, y, size, size);
+
+        if (s.pattern === 'solid') return;
+
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(x, y, size, size);
+        targetCtx.clip();
+
+        if (s.pattern === 'dots') {
+          targetCtx.fillStyle = s.patternHex;
+          const r = Math.max(1.2, size * 0.11);
+          const pts = [
+            [0.25, 0.25],
+            [0.75, 0.25],
+            [0.5, 0.5],
+            [0.25, 0.75],
+            [0.75, 0.75],
+          ];
+          for (const [px, py] of pts) {
+            targetCtx.beginPath();
+            targetCtx.arc(x + px * size, y + py * size, r, 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+        } else if (s.pattern === 'stripe-diag') {
+          targetCtx.strokeStyle = s.patternHex;
+          targetCtx.lineWidth = Math.max(1.4, size * 0.16);
+          const step = size * 0.5;
+          for (let offset = -size; offset <= size * 2; offset += step) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(x - size * 0.2, y + offset + size * 0.2);
+            targetCtx.lineTo(x + offset + size * 0.2, y - size * 0.2);
+            targetCtx.stroke();
+          }
+        } else if (s.pattern === 'stripe-diag-rev') {
+          targetCtx.strokeStyle = s.patternHex;
+          targetCtx.lineWidth = Math.max(1.4, size * 0.16);
+          const step = size * 0.5;
+          for (let offset = -size; offset <= size * 2; offset += step) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(x - size * 0.2, y + offset - size * 0.2);
+            targetCtx.lineTo(x + size * 1.2, y + offset + size * 1.2);
+            targetCtx.stroke();
+          }
+        } else if (s.pattern === 'stripe-vert') {
+          targetCtx.fillStyle = s.patternHex;
+          const w = Math.max(1.4, size * 0.18);
+          targetCtx.fillRect(x + size * 0.25 - w / 2, y, w, size);
+          targetCtx.fillRect(x + size * 0.75 - w / 2, y, w, size);
+        } else if (s.pattern === 'stripe-horiz') {
+          targetCtx.fillStyle = s.patternHex;
+          const h = Math.max(1.4, size * 0.18);
+          targetCtx.fillRect(x, y + size * 0.25 - h / 2, size, h);
+          targetCtx.fillRect(x, y + size * 0.75 - h / 2, size, h);
+        } else if (s.pattern === 'cross') {
+          targetCtx.strokeStyle = s.patternHex;
+          targetCtx.lineWidth = Math.max(1.1, size * 0.11);
+          const step = size * 0.5;
+          for (let offset = -size; offset <= size * 2; offset += step) {
+            targetCtx.beginPath();
+            targetCtx.moveTo(x - size * 0.2, y + offset + size * 0.2);
+            targetCtx.lineTo(x + offset + size * 0.2, y - size * 0.2);
+            targetCtx.stroke();
+
+            targetCtx.beginPath();
+            targetCtx.moveTo(x - size * 0.2, y + offset - size * 0.2);
+            targetCtx.lineTo(x + size * 1.2, y + offset + size * 1.2);
+            targetCtx.stroke();
+          }
+        }
+
+        targetCtx.restore();
+      }
+
+      /**
+       * Creates a starter colorwork knitting motif preset.
+       */
+      function createPreset(type) {
+        if (type === 'norwegian') {
+          const rows = [
+            '0000000110000000',
+            '0000001221000000',
+            '0010012002100100',
+            '0001120000211000',
+            '0000120110210000',
+            '0011201331021100',
+            '0122013003102210',
+            '1200130220310021',
+            '1200130220310021',
+            '0122013003102210',
+            '0011201331021100',
+            '0000120110210000',
+            '0001120000211000',
+            '0010012002100100',
+            '0000001221000000',
+            '0000000110000000',
+          ];
+          return {
+            width: 16,
+            height: 16,
+            palette: DEFAULT_PALETTE.map(c => ({ ...c })),
+            grid: rows.map(r => r.split('').map(Number)),
+          };
+        }
+
+        if (type === 'fairisle') {
+          const rows = [
+            '0000000110000000',
+            '0000001221000000',
+            '0000012002100000',
+            '0000120330210000',
+            '0001203443021000',
+            '0012034004302100',
+            '0120340110430210',
+            '1203401221043021',
+            '1203401221043021',
+            '0120340110430210',
+            '0012034004302100',
+            '0001203443021000',
+            '0000120330210000',
+            '0000012002100000',
+            '0000001221000000',
+            '0000000110000000',
+          ];
+          return {
+            width: 16,
+            height: 16,
+            palette: DEFAULT_PALETTE.map(c => ({ ...c })),
+            grid: rows.map(r => r.split('').map(Number)),
+          };
+        }
+
+        if (type === 'houndstooth') {
+          const rows = [
+            '111000111000',
+            '011100011100',
+            '001110001110',
+            '000111000111',
+            '100011100011',
+            '110001110001',
+            '111000111000',
+            '011100011100',
+            '001110001110',
+            '000111000111',
+            '100011100011',
+            '110001110001',
+          ];
+          return {
+            width: 12,
+            height: 12,
+            palette: [
+              { name: 'Cream (MC)', hex: '#F4EFE6', pattern: 'solid', patternHex: '#262320' },
+              { name: 'Charcoal (CC1)', hex: '#262320', pattern: 'solid', patternHex: '#F4EFE6' },
+              { name: 'Terracotta (CC2)', hex: '#C2593F', pattern: 'solid', patternHex: '#F4EFE6' },
+            ],
+            grid: rows.map(r => r.split('').map(Number)),
+          };
+        }
+
+        if (type === 'waves') {
+          const rows = [
+            '0000000000000000',
+            '0001110000011100',
+            '0011411000114110',
+            '0114041101140411',
+            '1140004111400041',
+            '1400200414002004',
+            '4002220040022200',
+            '0022022000220220',
+            '0220002202200022',
+            '2200300222003002',
+            '2003330020033300',
+            '0000000000000000',
+          ];
+          return {
+            width: 16,
+            height: 12,
+            palette: DEFAULT_PALETTE.map(c => ({ ...c })),
+            grid: rows.map(r => r.split('').map(Number)),
+          };
+        }
+
+        // Blank 16x16
+        return {
+          width: 16,
+          height: 16,
+          palette: DEFAULT_PALETTE.map(c => ({ ...c })),
+          grid: Array.from({ length: 16 }, () => Array(16).fill(0)),
+        };
+      }
+
+      // ===================================================================
+      // APPLICATION STATE
+      // ===================================================================
+      const initial = createPreset('norwegian');
+      const state = {
+        mode: 'knit', // 'knit' (default) | 'paint'
+        width: initial.width,
+        height: initial.height,
+        palette: initial.palette,
+        grid: initial.grid, // [row][col] (row 0 = top, row height-1 = bottom Row 1)
+
+        // Knit Mode state
+        knitScale: 28,
+        repeatX: 2,
+        repeatY: 2,
+        showRepeatLines: true,
+        showNumbers: true,
+        syncRepeats: false,
+        checkedStitches: {}, // key: "col,row" (in tiled coordinates or base repeat if synced)
+        activeKnitRow: 1, // 1-indexed from bottom
+
+        // Paint Mode state
+        paintScale: 28,
+        paintRepeatPreview: false,
+        activeTool: 'pencil', // 'pencil' | 'fill' | 'eyedropper' | 'select' | 'paste'
+        activeColorIdx: 2,
+        mirrorH: false,
+        mirrorV: false,
+
+        // Selection & Clipboard
+        selection: null, // { x1, y1, x2, y2 } normalized
+        clipboard: null, // { width, height, data: number[][] }
+        hoverTile: null, // { x, y }
+
+        // History
+        undoStack: [],
+        redoStack: [],
+      };
+
+      // Interaction tracking
+      let isPointerDown = false;
+      let knitDragTargetState = true; // true = checking off, false = unchecking
+      let selectAnchor = null;
+      let paintStrokeModified = false;
+      let pendingConfirmCallback = null;
+
+      // Import modal state
+      const importState = {
+        isPdf: false,
+        pdfDoc: null,
+        pdfPage: 1,
+        pdfNumPages: 1,
+        sourceCanvas: document.createElement('canvas'),
+        parsedGrid: null,
+        parsedPalette: null,
+        aspectRatio: 1,
+        debounceTimer: null,
+      };
+
+      // ===================================================================
+      // DOM ELEMENTS
+      // ===================================================================
+      const canvas = document.getElementById('swatchCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const btnModeKnit = document.getElementById('btnModeKnit');
+      const btnModePaint = document.getElementById('btnModePaint');
+      const panelKnit = document.getElementById('panelKnit');
+      const panelPaint = document.getElementById('panelPaint');
+      const canvasModePill = document.getElementById('canvasModePill');
+      const canvasDimInfo = document.getElementById('canvasDimInfo');
+      const canvasHint = document.getElementById('canvasHint');
+      const hoverCoords = document.getElementById('hoverCoords');
+
+      // Knit controls
+      const knitScaleRange = document.getElementById('knitScaleRange');
+      const knitScaleVal = document.getElementById('knitScaleVal');
+      const knitRepeatX = document.getElementById('knitRepeatX');
+      const knitRepeatXVal = document.getElementById('knitRepeatXVal');
+      const knitRepeatY = document.getElementById('knitRepeatY');
+      const knitRepeatYVal = document.getElementById('knitRepeatYVal');
+      const chkShowRepeatLines = document.getElementById('chkShowRepeatLines');
+      const chkShowNumbersKnit = document.getElementById('chkShowNumbersKnit');
+      const chkSyncRepeats = document.getElementById('chkSyncRepeats');
+      const knitProgressText = document.getElementById('knitProgressText');
+      const knitProgressBar = document.getElementById('knitProgressBar');
+      const knitStitchesCount = document.getElementById('knitStitchesCount');
+      const knitRepeatDim = document.getElementById('knitRepeatDim');
+      const activeRowBadge = document.getElementById('activeRowBadge');
+      const knitLegendList = document.getElementById('knitLegendList');
+
+      // Paint controls
+      const paletteList = document.getElementById('paletteList');
+      const activeYarnNameLabel = document.getElementById('activeYarnNameLabel');
+      const activeYarnBaseColor = document.getElementById('activeYarnBaseColor');
+      const activeYarnPatternColor = document.getElementById('activeYarnPatternColor');
+      const activeYarnPatternColorWrap = document.getElementById('activeYarnPatternColorWrap');
+      const activeYarnPatternType = document.getElementById('activeYarnPatternType');
+      const inputGridW = document.getElementById('inputGridW');
+      const inputGridH = document.getElementById('inputGridH');
+      const paintScaleRange = document.getElementById('paintScaleRange');
+      const paintScaleVal = document.getElementById('paintScaleVal');
+      const chkPaintRepeatPreview = document.getElementById('chkPaintRepeatPreview');
+      const btnUndo = document.getElementById('btnUndo');
+      const btnRedo = document.getElementById('btnRedo');
+      const btnCutSel = document.getElementById('btnCutSel');
+      const btnCopySel = document.getElementById('btnCopySel');
+      const btnPasteSel = document.getElementById('btnPasteSel');
+      const btnClearSel = document.getElementById('btnClearSel');
+      const btnMirrorH = document.getElementById('btnMirrorH');
+      const btnMirrorV = document.getElementById('btnMirrorV');
+
+      // ===================================================================
+      // UTILITIES: TOAST & CUSTOM CONFIRM MODAL
+      // ===================================================================
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const bg =
+          type === 'error'
+            ? 'bg-red-700 text-white'
+            : type === 'success'
+            ? 'bg-yarn-knit text-white'
+            : 'bg-yarn-ink text-white';
+        el.className = `${bg} px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium transition-all duration-300 opacity-0 translate-y-2 pointer-events-auto`;
+        el.textContent = message;
+        container.appendChild(el);
+        requestAnimationFrame(() => {
+          el.classList.remove('opacity-0', 'translate-y-2');
+        });
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => el.remove(), 300);
+        }, 2800);
+      }
+
+      function showConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        pendingConfirmCallback = onConfirm;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingConfirmCallback = null;
+      }
+
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        if (pendingConfirmCallback) pendingConfirmCallback();
+        closeConfirm();
+      });
+
+      // ===================================================================
+      // LOCAL STORAGE PERSISTENCE
+      // ===================================================================
+      function saveToStorage() {
+        try {
+          const payload = {
+            width: state.width,
+            height: state.height,
+            palette: state.palette,
+            grid: state.grid,
+            checkedStitches: state.checkedStitches,
+            activeKnitRow: state.activeKnitRow,
+            repeatX: state.repeatX,
+            repeatY: state.repeatY,
+            knitScale: state.knitScale,
+            paintScale: state.paintScale,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          console.warn('Could not save to localStorage:', err);
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (data && Array.isArray(data.grid) && Array.isArray(data.palette) && data.palette.length > 0) {
+            state.width = data.width || data.grid[0].length;
+            state.height = data.height || data.grid.length;
+            state.palette = data.palette.map(normalizeSwatch);
+            state.grid = data.grid;
+            state.checkedStitches = data.checkedStitches || {};
+            state.activeKnitRow = data.activeKnitRow || 1;
+            state.repeatX = data.repeatX || 2;
+            state.repeatY = data.repeatY || 2;
+            state.knitScale = data.knitScale || 28;
+            state.paintScale = data.paintScale || 28;
+          }
+        } catch (err) {
+          console.warn('Could not load saved state:', err);
+        }
+      }
+
+      // ===================================================================
+      // HISTORY (UNDO / REDO)
+      // ===================================================================
+      function cloneGrid(grid) {
+        return grid.map(row => row.slice());
+      }
+
+      function pushHistory() {
+        state.undoStack.push({
+          width: state.width,
+          height: state.height,
+          grid: cloneGrid(state.grid),
+          palette: state.palette.map(c => ({ ...c })),
+        });
+        if (state.undoStack.length > MAX_HISTORY) {
+          state.undoStack.shift();
+        }
+        state.redoStack = [];
+        updateHistoryButtons();
+      }
+
+      function undo() {
+        if (state.undoStack.length === 0) return;
+        state.redoStack.push({
+          width: state.width,
+          height: state.height,
+          grid: cloneGrid(state.grid),
+          palette: state.palette.map(c => ({ ...c })),
+        });
+        const prev = state.undoStack.pop();
+        state.width = prev.width;
+        state.height = prev.height;
+        state.grid = prev.grid;
+        state.palette = prev.palette;
+        state.activeColorIdx = Math.min(state.activeColorIdx, state.palette.length - 1);
+        syncUI();
+        renderCanvas();
+        saveToStorage();
+      }
+
+      function redo() {
+        if (state.redoStack.length === 0) return;
+        state.undoStack.push({
+          width: state.width,
+          height: state.height,
+          grid: cloneGrid(state.grid),
+          palette: state.palette.map(c => ({ ...c })),
+        });
+        const next = state.redoStack.pop();
+        state.width = next.width;
+        state.height = next.height;
+        state.grid = next.grid;
+        state.palette = next.palette;
+        state.activeColorIdx = Math.min(state.activeColorIdx, state.palette.length - 1);
+        syncUI();
+        renderCanvas();
+        saveToStorage();
+      }
+
+      function updateHistoryButtons() {
+        btnUndo.disabled = state.undoStack.length === 0;
+        btnRedo.disabled = state.redoStack.length === 0;
+      }
+
+      // ===================================================================
+      // CANVAS GEOMETRY & RENDERING
+      // ===================================================================
+      function getCanvasMetrics() {
+        const isKnit = state.mode === 'knit';
+        const tileSize = isKnit ? state.knitScale : state.paintScale;
+        const repX = isKnit ? state.repeatX : (state.paintRepeatPreview ? 2 : 1);
+        const repY = isKnit ? state.repeatY : (state.paintRepeatPreview ? 2 : 1);
+        const totalCols = state.width * repX;
+        const totalRows = state.height * repY;
+        const showNums = isKnit ? state.showNumbers : true;
+        const marginRight = showNums ? Math.max(28, Math.min(40, tileSize * 1.3)) : 0;
+        const marginBottom = showNums ? Math.max(22, Math.min(32, tileSize * 1.1)) : 0;
+        return {
+          isKnit,
+          tileSize,
+          repX,
+          repY,
+          totalCols,
+          totalRows,
+          showNums,
+          marginRight,
+          marginBottom,
+          gridWidthPx: totalCols * tileSize,
+          gridHeightPx: totalRows * tileSize,
+        };
+      }
+
+      function isTileChecked(col, row) {
+        if (state.syncRepeats) {
+          const bx = col % state.width;
+          const by = row % state.height;
+          return !!state.checkedStitches[`${bx},${by}`];
+        }
+        return !!state.checkedStitches[`${col},${row}`];
+      }
+
+      function setTileChecked(col, row, val) {
+        const key = state.syncRepeats
+          ? `${col % state.width},${row % state.height}`
+          : `${col},${row}`;
+        if (val) {
+          state.checkedStitches[key] = true;
+        } else {
+          delete state.checkedStitches[key];
+        }
+      }
+
+      /**
+       * Draws the entire knitting chart canvas with crisp HiDPI scaling.
+       */
+      function renderCanvas() {
+        const m = getCanvasMetrics();
+        const dpr = window.devicePixelRatio || 1;
+        const cssW = m.gridWidthPx + m.marginRight;
+        const cssH = m.gridHeightPx + m.marginBottom;
+
+        canvas.style.width = `${cssW}px`;
+        canvas.style.height = `${cssH}px`;
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        // Background for coordinate margins
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        // 1. Draw all square tiles
+        for (let r = 0; r < m.totalRows; r++) {
+          const baseR = r % state.height;
+          for (let c = 0; c < m.totalCols; c++) {
+            const baseC = c % state.width;
+            const colorIdx = state.grid[baseR][baseC] ?? 0;
+            const swatch = state.palette[colorIdx] || state.palette[0];
+
+            const x = c * m.tileSize;
+            const y = r * m.tileSize;
+
+            // Fill base stitch color + optional yarn pattern
+            drawTileFill(ctx, x, y, m.tileSize, swatch);
+
+            // Knit Mode: Grey out checked-off tiles
+            if (m.isKnit && isTileChecked(c, r)) {
+              // Muted neutral wash to grey out tile
+              ctx.fillStyle = 'rgba(135, 132, 126, 0.72)';
+              ctx.fillRect(x, y, m.tileSize, m.tileSize);
+
+              // Subtle diagonal check slash if tile is large enough
+              if (m.tileSize >= 14) {
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.lineWidth = Math.max(1, m.tileSize * 0.08);
+                ctx.beginPath();
+                const pad = m.tileSize * 0.25;
+                ctx.moveTo(x + pad, y + m.tileSize - pad);
+                ctx.lineTo(x + m.tileSize - pad, y + pad);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        // 2. Active Knit Row highlight band (in Knit Mode)
+        if (m.isKnit) {
+          const activeRowIndexFromTop = m.totalRows - state.activeKnitRow;
+          if (activeRowIndexFromTop >= 0 && activeRowIndexFromTop < m.totalRows) {
+            const ry = activeRowIndexFromTop * m.tileSize;
+            ctx.strokeStyle = '#2F6F5E';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(1, ry + 1, m.gridWidthPx - 2, m.tileSize - 2);
+          }
+        }
+
+        // 3. Tile Grid Lines
+        ctx.strokeStyle = 'rgba(38, 35, 32, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let c = 0; c <= m.totalCols; c++) {
+          const x = Math.round(c * m.tileSize) + 0.5;
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, m.gridHeightPx);
+        }
+        for (let r = 0; r <= m.totalRows; r++) {
+          const y = Math.round(r * m.tileSize) + 0.5;
+          ctx.moveTo(0, y);
+          ctx.lineTo(m.gridWidthPx, y);
+        }
+        ctx.stroke();
+
+        // 4. Repeat Boundary Lines (when tiled > 1x1)
+        if ((m.repX > 1 || m.repY > 1) && (m.isKnit ? state.showRepeatLines : true)) {
+          ctx.strokeStyle = m.isKnit ? 'rgba(47, 111, 94, 0.65)' : 'rgba(194, 89, 63, 0.75)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash(m.isKnit ? [] : [5, 4]);
+          ctx.beginPath();
+          for (let rx = 1; rx < m.repX; rx++) {
+            const x = rx * state.width * m.tileSize;
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, m.gridHeightPx);
+          }
+          for (let ry = 1; ry < m.repY; ry++) {
+            const y = ry * state.height * m.tileSize;
+            ctx.moveTo(0, y);
+            ctx.lineTo(m.gridWidthPx, y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // 5. Outer Chart Border
+        ctx.strokeStyle = 'rgba(38, 35, 32, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(0.5, 0.5, m.gridWidthPx - 1, m.gridHeightPx - 1);
+
+        // 6. Knitting Chart Coordinates (Rows: bottom=1 on right; Stitches: right=1 on bottom)
+        if (m.showNums) {
+          const fontSize = Math.max(9, Math.min(12, Math.floor(m.tileSize * 0.46)));
+          ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+          ctx.fillStyle = '#6E675F';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const step = m.tileSize < 16 ? 5 : m.tileSize < 22 ? 2 : 1;
+
+          // Row numbers on the right side (knitting charts read bottom-to-top)
+          for (let r = 0; r < m.totalRows; r++) {
+            const knitRowNum = m.totalRows - r;
+            if (knitRowNum === 1 || knitRowNum % step === 0 || (m.isKnit && knitRowNum === state.activeKnitRow)) {
+              const y = r * m.tileSize + m.tileSize / 2;
+              const isActive = m.isKnit && knitRowNum === state.activeKnitRow;
+              ctx.fillStyle = isActive ? '#2F6F5E' : '#6E675F';
+              ctx.fillText(String(knitRowNum), m.gridWidthPx + m.marginRight / 2, y);
+            }
+          }
+
+          // Stitch numbers along the bottom (knitting charts read right-to-left)
+          ctx.fillStyle = '#6E675F';
+          for (let c = 0; c < m.totalCols; c++) {
+            const knitStitchNum = m.totalCols - c;
+            if (knitStitchNum === 1 || knitStitchNum % step === 0) {
+              const x = c * m.tileSize + m.tileSize / 2;
+              ctx.fillText(String(knitStitchNum), x, m.gridHeightPx + m.marginBottom / 2);
+            }
+          }
+        }
+
+        // 7. Paint Mode Overlays: Selection Box & Floating Paste Preview
+        if (!m.isKnit) {
+          if (state.selection) {
+            const sel = state.selection;
+            const sx = sel.x1 * m.tileSize;
+            const sy = sel.y1 * m.tileSize;
+            const sw = (sel.x2 - sel.x1 + 1) * m.tileSize;
+            const sh = (sel.y2 - sel.y1 + 1) * m.tileSize;
+
+            ctx.fillStyle = 'rgba(194, 89, 63, 0.14)';
+            ctx.fillRect(sx, sy, sw, sh);
+            ctx.strokeStyle = '#C2593F';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 3]);
+            ctx.strokeRect(sx + 1, sy + 1, sw - 2, sh - 2);
+            ctx.setLineDash([]);
+          }
+
+          // Paste floating ghost preview
+          if (state.activeTool === 'paste' && state.clipboard && state.hoverTile) {
+            const baseX = state.hoverTile.x % state.width;
+            const baseY = state.hoverTile.y % state.height;
+            ctx.save();
+            ctx.globalAlpha = 0.75;
+            for (let r = 0; r < state.clipboard.height; r++) {
+              for (let c = 0; c < state.clipboard.width; c++) {
+                const tx = baseX + c;
+                const ty = baseY + r;
+                if (tx < state.width && ty < state.height) {
+                  const ci = state.clipboard.data[r][c];
+                  drawTileFill(ctx, tx * m.tileSize, ty * m.tileSize, m.tileSize, state.palette[ci] || state.palette[0]);
+                }
+              }
+            }
+            ctx.strokeStyle = '#C2593F';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(
+              baseX * m.tileSize,
+              baseY * m.tileSize,
+              Math.min(state.clipboard.width, state.width - baseX) * m.tileSize,
+              Math.min(state.clipboard.height, state.height - baseY) * m.tileSize
+            );
+            ctx.restore();
+          }
+
+          // Subtle hover highlight
+          if (state.hoverTile && state.activeTool !== 'paste') {
+            const hx = state.hoverTile.x * m.tileSize;
+            const hy = state.hoverTile.y * m.tileSize;
+            ctx.strokeStyle = 'rgba(38, 35, 32, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(hx + 1, hy + 1, m.tileSize - 2, m.tileSize - 2);
+          }
+        }
+
+        updateKnitProgressUI();
+      }
+
+      // ===================================================================
+      // POINTER / TOUCH INTERACTION ON CANVAS
+      // ===================================================================
+      function getTileFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const m = getCanvasMetrics();
+        const x = Math.floor((clientX - rect.left) / m.tileSize);
+        const y = Math.floor((clientY - rect.top) / m.tileSize);
+        if (x < 0 || y < 0 || x >= m.totalCols || y >= m.totalRows) return null;
+        return { x, y, m };
+      }
+
+      function paintTileWithSymmetry(col, row, colorIdx) {
+        const bx = col % state.width;
+        const by = row % state.height;
+        const coords = [[bx, by]];
+        if (state.mirrorH) coords.push([state.width - 1 - bx, by]);
+        if (state.mirrorV) coords.push([bx, state.height - 1 - by]);
+        if (state.mirrorH && state.mirrorV) coords.push([state.width - 1 - bx, state.height - 1 - by]);
+
+        let changed = false;
+        for (const [cx, cy] of coords) {
+          if (state.grid[cy][cx] !== colorIdx) {
+            state.grid[cy][cx] = colorIdx;
+            changed = true;
+          }
+        }
+        return changed;
+      }
+
+      function floodFill(startX, startY, newColorIdx) {
+        const bx = startX % state.width;
+        const by = startY % state.height;
+        const targetColor = state.grid[by][bx];
+        if (targetColor === newColorIdx) return;
+
+        pushHistory();
+        const queue = [[bx, by]];
+        const visited = new Set([`${bx},${by}`]);
+
+        while (queue.length > 0) {
+          const [cx, cy] = queue.shift();
+          state.grid[cy][cx] = newColorIdx;
+
+          const neighbors = [
+            [cx + 1, cy],
+            [cx - 1, cy],
+            [cx, cy + 1],
+            [cx, cy - 1],
+          ];
+          for (const [nx, ny] of neighbors) {
+            if (nx >= 0 && nx < state.width && ny >= 0 && ny < state.height) {
+              const key = `${nx},${ny}`;
+              if (!visited.has(key) && state.grid[ny][nx] === targetColor) {
+                visited.add(key);
+                queue.push([nx, ny]);
+              }
+            }
+          }
+        }
+        renderCanvas();
+        saveToStorage();
+      }
+
+      function handlePointerDown(e) {
+        const hit = getTileFromEvent(e);
+        if (!hit) return;
+        if (e.cancelable && e.type === 'touchstart') e.preventDefault();
+        isPointerDown = true;
+
+        const { x, y, m } = hit;
+
+        // KNIT MODE: Check off / uncheck stitches (Design is locked!)
+        if (m.isKnit) {
+          knitDragTargetState = !isTileChecked(x, y);
+          setTileChecked(x, y, knitDragTargetState);
+          // Also move active row indicator to the row the user tapped
+          state.activeKnitRow = m.totalRows - y;
+          updateActiveRowUI();
+          renderCanvas();
+          saveToStorage();
+          return;
+        }
+
+        // PAINT MODE
+        const bx = x % state.width;
+        const by = y % state.height;
+
+        if (state.activeTool === 'pencil') {
+          pushHistory();
+          paintStrokeModified = paintTileWithSymmetry(bx, by, state.activeColorIdx);
+          renderCanvas();
+        } else if (state.activeTool === 'fill') {
+          floodFill(bx, by, state.activeColorIdx);
+        } else if (state.activeTool === 'eyedropper') {
+          state.activeColorIdx = state.grid[by][bx];
+          setActiveTool('pencil');
+          renderPaletteUI();
+          showToast(`Picked ${state.palette[state.activeColorIdx].name}`);
+        } else if (state.activeTool === 'select') {
+          selectAnchor = { x: bx, y: by };
+          state.selection = { x1: bx, y1: by, x2: bx, y2: by };
+          updateSelectionButtons();
+          renderCanvas();
+        } else if (state.activeTool === 'paste' && state.clipboard) {
+          pushHistory();
+          for (let r = 0; r < state.clipboard.height; r++) {
+            for (let c = 0; c < state.clipboard.width; c++) {
+              const tx = bx + c;
+              const ty = by + r;
+              if (tx < state.width && ty < state.height) {
+                state.grid[ty][tx] = state.clipboard.data[r][c];
+              }
+            }
+          }
+          setActiveTool('select');
+          renderCanvas();
+          saveToStorage();
+          showToast('Pasted motif onto pattern', 'success');
+        }
+      }
+
+      function handlePointerMove(e) {
+        const hit = getTileFromEvent(e);
+        if (!hit) {
+          state.hoverTile = null;
+          hoverCoords.textContent = 'Hover a stitch';
+          return;
+        }
+
+        const { x, y, m } = hit;
+        const knitRow = m.totalRows - y;
+        const knitSt = m.totalCols - x;
+        hoverCoords.textContent = `Row ${knitRow}, St ${knitSt}`;
+        state.hoverTile = { x, y };
+
+        if (!isPointerDown) {
+          if (!m.isKnit) renderCanvas();
+          return;
+        }
+
+        if (e.cancelable && e.type === 'touchmove') e.preventDefault();
+
+        if (m.isKnit) {
+          setTileChecked(x, y, knitDragTargetState);
+          renderCanvas();
+          return;
+        }
+
+        const bx = x % state.width;
+        const by = y % state.height;
+
+        if (state.activeTool === 'pencil') {
+          if (paintTileWithSymmetry(bx, by, state.activeColorIdx)) {
+            paintStrokeModified = true;
+            renderCanvas();
+          }
+        } else if (state.activeTool === 'select' && selectAnchor) {
+          state.selection = {
+            x1: Math.min(selectAnchor.x, bx),
+            y1: Math.min(selectAnchor.y, by),
+            x2: Math.max(selectAnchor.x, bx),
+            y2: Math.max(selectAnchor.y, by),
+          };
+          renderCanvas();
+        }
+      }
+
+      function handlePointerUp() {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        selectAnchor = null;
+        if (state.mode === 'knit' || paintStrokeModified) {
+          saveToStorage();
+        }
+        paintStrokeModified = false;
+      }
+
+      canvas.addEventListener('mousedown', handlePointerDown);
+      canvas.addEventListener('mousemove', handlePointerMove);
+      window.addEventListener('mouseup', handlePointerUp);
+      canvas.addEventListener('mouseleave', () => {
+        state.hoverTile = null;
+        hoverCoords.textContent = 'Hover a stitch';
+        if (state.mode === 'paint') renderCanvas();
+      });
+
+      // Touch support for tablets & phones
+      canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+      canvas.addEventListener('touchmove', handlePointerMove, { passive: false });
+      window.addEventListener('touchend', handlePointerUp);
+
+      // ===================================================================
+      // MODE SWITCHING & UI SYNC
+      // ===================================================================
+      function setMode(mode) {
+        state.mode = mode;
+        const isKnit = mode === 'knit';
+
+        // Header tab styling
+        btnModeKnit.setAttribute('aria-selected', String(isKnit));
+        btnModePaint.setAttribute('aria-selected', String(!isKnit));
+
+        if (isKnit) {
+          btnModeKnit.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-yarn-knit text-white shadow-sm';
+          btnModePaint.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-yarn-muted hover:text-yarn-ink';
+          panelKnit.classList.remove('hidden');
+          panelKnit.classList.add('flex');
+          panelPaint.classList.add('hidden');
+          panelPaint.classList.remove('flex');
+          canvasModePill.textContent = 'Knit Mode (Locked)';
+          canvasModePill.className = 'px-2 py-0.5 rounded-full font-semibold bg-yarn-knit/15 text-yarn-knit';
+          canvasHint.textContent = 'Tip: Click or drag stitches to grey them out as you knit. Rows read bottom-to-top, stitches right-to-left.';
+          state.selection = null;
+        } else {
+          btnModePaint.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-yarn-accent text-white shadow-sm';
+          btnModeKnit.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-yarn-muted hover:text-yarn-ink';
+          panelPaint.classList.remove('hidden');
+          panelPaint.classList.add('flex');
+          panelKnit.classList.add('hidden');
+          panelKnit.classList.remove('flex');
+          canvasModePill.textContent = 'Paint Mode (Designer)';
+          canvasModePill.className = 'px-2 py-0.5 rounded-full font-semibold bg-yarn-accent/15 text-yarn-accent';
+          canvasHint.textContent = 'Shortcuts: B (Paint), G (Fill), I (Pick), M (Select), Ctrl+X/C/V (Cut/Copy/Paste), Ctrl+Z (Undo).';
+        }
+
+        syncUI();
+        renderCanvas();
+      }
+
+      function setActiveTool(tool) {
+        state.activeTool = tool;
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+          const active = btn.dataset.tool === tool;
+          btn.className = active
+            ? 'tool-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-[11px] font-semibold transition-all bg-yarn-accent text-white border-yarn-accent shadow-sm'
+            : 'tool-btn flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-[11px] font-semibold transition-all bg-white text-yarn-ink border-yarn-border hover:bg-yarn-bg';
+        });
+        updateSelectionButtons();
+        renderCanvas();
+      }
+
+      function updateSelectionButtons() {
+        btnCutSel.disabled = !state.selection;
+        btnCopySel.disabled = !state.selection;
+        btnClearSel.disabled = !state.selection && state.activeTool !== 'paste';
+        btnPasteSel.disabled = !state.clipboard;
+        if (state.activeTool === 'paste') {
+          btnPasteSel.classList.add('ring-2', 'ring-yarn-accent');
+        } else {
+          btnPasteSel.classList.remove('ring-2', 'ring-yarn-accent');
+        }
+      }
+
+      function updateKnitProgressUI() {
+        const totalCols = state.width * state.repeatX;
+        const totalRows = state.height * state.repeatY;
+        const totalStitches = totalCols * totalRows;
+        let checked = 0;
+
+        for (let r = 0; r < totalRows; r++) {
+          for (let c = 0; c < totalCols; c++) {
+            if (isTileChecked(c, r)) checked++;
+          }
+        }
+
+        const pct = totalStitches > 0 ? Math.round((checked / totalStitches) * 100) : 0;
+        knitProgressText.textContent = `${pct}%`;
+        knitProgressBar.style.width = `${pct}%`;
+        knitStitchesCount.textContent = `${checked} / ${totalStitches} stitches`;
+        knitRepeatDim.textContent = `${state.width} × ${state.height} repeat`;
+        canvasDimInfo.textContent =
+          state.mode === 'knit'
+            ? `${state.width}×${state.height} repeat • Tiled ${state.repeatX}×${state.repeatY} (${totalCols} sts × ${totalRows} rows)`
+            : `${state.width} sts × ${state.height} rows`;
+      }
+
+      function updateActiveRowUI() {
+        const maxRows = state.height * state.repeatY;
+        state.activeKnitRow = Math.max(1, Math.min(maxRows, state.activeKnitRow));
+        activeRowBadge.textContent = `Row ${state.activeKnitRow} / ${maxRows}`;
+      }
+
+      function renderPaletteUI() {
+        // Compute stitch counts per color in 1 repeat
+        const counts = new Array(state.palette.length).fill(0);
+        for (let r = 0; r < state.height; r++) {
+          for (let c = 0; c < state.width; c++) {
+            const idx = state.grid[r][c];
+            if (counts[idx] !== undefined) counts[idx]++;
+          }
+        }
+
+        // 1. Paint Mode editable palette
+        paletteList.innerHTML = '';
+        state.palette.forEach((rawSwatch, idx) => {
+          const swatch = normalizeSwatch(rawSwatch);
+          state.palette[idx] = swatch;
+          const isSelected = idx === state.activeColorIdx;
+          const card = document.createElement('div');
+          card.className = `flex items-center gap-1.5 p-1.5 rounded-xl border cursor-pointer transition-all ${
+            isSelected
+              ? 'border-yarn-accent bg-yarn-accent/10 ring-1 ring-yarn-accent'
+              : 'border-yarn-border bg-white hover:bg-yarn-bg'
+          }`;
+
+          // Swatch preview box (displays base color + pattern overlay)
+          const previewBox = document.createElement('span');
+          previewBox.className = 'w-6 h-6 rounded-md border border-black/15 shrink-0';
+          previewBox.setAttribute('style', getSwatchPreviewStyle(swatch));
+
+          const patTag = swatch.pattern !== 'solid' ? ` • ${PATTERN_LABELS[swatch.pattern] || swatch.pattern}` : '';
+          const info = document.createElement('div');
+          info.className = 'flex-1 min-w-0';
+          info.innerHTML = `
+            <div class="text-[11px] font-semibold truncate text-yarn-ink">${swatch.name}</div>
+            <div class="text-[10px] text-yarn-muted font-mono truncate">${counts[idx]} sts${patTag}</div>
+          `;
+
+          card.appendChild(previewBox);
+          card.appendChild(info);
+
+          // Delete button if > 2 colors
+          if (state.palette.length > 2) {
+            const delBtn = document.createElement('button');
+            delBtn.innerHTML = '&times;';
+            delBtn.title = 'Remove yarn color';
+            delBtn.className = 'text-yarn-muted hover:text-red-600 px-1 text-sm leading-none';
+            delBtn.addEventListener('click', e => {
+              e.stopPropagation();
+              pushHistory();
+              // Reassign stitches using this color to color 0, decrement higher indices
+              for (let r = 0; r < state.height; r++) {
+                for (let c = 0; c < state.width; c++) {
+                  if (state.grid[r][c] === idx) state.grid[r][c] = 0;
+                  else if (state.grid[r][c] > idx) state.grid[r][c]--;
+                }
+              }
+              state.palette.splice(idx, 1);
+              state.activeColorIdx = Math.min(state.activeColorIdx, state.palette.length - 1);
+              renderPaletteUI();
+              renderCanvas();
+              saveToStorage();
+            });
+            card.appendChild(delBtn);
+          }
+
+          card.addEventListener('click', () => {
+            state.activeColorIdx = idx;
+            if (state.activeTool === 'eyedropper' || state.activeTool === 'select') {
+              setActiveTool('pencil');
+            }
+            renderPaletteUI();
+          });
+
+          paletteList.appendChild(card);
+        });
+
+        // Sync Selected Yarn Style editor controls
+        const activeSwatch = normalizeSwatch(state.palette[state.activeColorIdx] || state.palette[0]);
+        activeYarnNameLabel.textContent = activeSwatch.name;
+        activeYarnBaseColor.value = activeSwatch.hex;
+        activeYarnPatternColor.value = activeSwatch.patternHex;
+        activeYarnPatternType.value = activeSwatch.pattern;
+        const isSolid = activeSwatch.pattern === 'solid';
+        activeYarnPatternColor.disabled = isSolid;
+        activeYarnPatternColorWrap.classList.toggle('opacity-45', isSolid);
+        activeYarnPatternColorWrap.classList.toggle('cursor-not-allowed', isSolid);
+
+        // 2. Knit Mode read-only yarn legend
+        renderKnitLegend(counts);
+      }
+
+      function renderKnitLegend(counts) {
+        knitLegendList.innerHTML = '';
+        state.palette.forEach((rawSwatch, idx) => {
+          const swatch = normalizeSwatch(rawSwatch);
+          const patBadge = swatch.pattern !== 'solid'
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-yarn-border text-yarn-muted shrink-0">${PATTERN_LABELS[swatch.pattern] || swatch.pattern}</span>`
+            : '';
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 text-xs py-1 px-2 rounded-lg bg-yarn-bg/60';
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-4 h-4 rounded border border-black/15 shrink-0" style="${getSwatchPreviewStyle(swatch)}"></span>
+              <span class="font-medium text-yarn-ink truncate">${swatch.name}</span>
+              ${patBadge}
+            </div>
+            <span class="font-mono text-[11px] text-yarn-muted shrink-0">${counts[idx]} sts</span>
+          `;
+          knitLegendList.appendChild(row);
+        });
+      }
+
+      function syncUI() {
+        knitScaleRange.value = state.knitScale;
+        knitScaleVal.textContent = `${state.knitScale}px`;
+        knitRepeatX.value = state.repeatX;
+        knitRepeatXVal.textContent = `${state.repeatX}×`;
+        knitRepeatY.value = state.repeatY;
+        knitRepeatYVal.textContent = `${state.repeatY}×`;
+
+        paintScaleRange.value = state.paintScale;
+        paintScaleVal.textContent = `${state.paintScale}px`;
+        inputGridW.value = state.width;
+        inputGridH.value = state.height;
+
+        updateActiveRowUI();
+        updateHistoryButtons();
+        updateSelectionButtons();
+        renderPaletteUI();
+      }
+
+      // ===================================================================
+      // EVENT LISTENERS: MODE, KNIT CONTROLS, PAINT CONTROLS
+      // ===================================================================
+      btnModeKnit.addEventListener('click', () => setMode('knit'));
+      btnModePaint.addEventListener('click', () => setMode('paint'));
+
+      // Knit Mode controls
+      knitScaleRange.addEventListener('input', e => {
+        state.knitScale = Number(e.target.value);
+        knitScaleVal.textContent = `${state.knitScale}px`;
+        renderCanvas();
+        saveToStorage();
+      });
+
+      knitRepeatX.addEventListener('input', e => {
+        state.repeatX = Number(e.target.value);
+        knitRepeatXVal.textContent = `${state.repeatX}×`;
+        renderCanvas();
+        saveToStorage();
+      });
+
+      knitRepeatY.addEventListener('input', e => {
+        state.repeatY = Number(e.target.value);
+        knitRepeatYVal.textContent = `${state.repeatY}×`;
+        updateActiveRowUI();
+        renderCanvas();
+        saveToStorage();
+      });
+
+      chkShowRepeatLines.addEventListener('change', e => {
+        state.showRepeatLines = e.target.checked;
+        renderCanvas();
+      });
+
+      chkShowNumbersKnit.addEventListener('change', e => {
+        state.showNumbers = e.target.checked;
+        renderCanvas();
+      });
+
+      chkSyncRepeats.addEventListener('change', e => {
+        state.syncRepeats = e.target.checked;
+        renderCanvas();
+      });
+
+      document.getElementById('btnCheckRow').addEventListener('click', () => {
+        const totalCols = state.width * state.repeatX;
+        const totalRows = state.height * state.repeatY;
+        const rIdx = totalRows - state.activeKnitRow;
+        if (rIdx >= 0 && rIdx < totalRows) {
+          for (let c = 0; c < totalCols; c++) setTileChecked(c, rIdx, true);
+          if (state.activeKnitRow < totalRows) state.activeKnitRow++;
+          updateActiveRowUI();
+          renderCanvas();
+          saveToStorage();
+        }
+      });
+
+      document.getElementById('btnUncheckRow').addEventListener('click', () => {
+        const totalCols = state.width * state.repeatX;
+        const totalRows = state.height * state.repeatY;
+        const rIdx = totalRows - state.activeKnitRow;
+        if (rIdx >= 0 && rIdx < totalRows) {
+          for (let c = 0; c < totalCols; c++) setTileChecked(c, rIdx, false);
+          renderCanvas();
+          saveToStorage();
+        }
+      });
+
+      document.getElementById('btnRowUp').addEventListener('click', () => {
+        state.activeKnitRow++;
+        updateActiveRowUI();
+        renderCanvas();
+      });
+
+      document.getElementById('btnRowDown').addEventListener('click', () => {
+        state.activeKnitRow--;
+        updateActiveRowUI();
+        renderCanvas();
+      });
+
+      document.getElementById('btnResetProgress').addEventListener('click', () => {
+        showConfirm(
+          'Reset Knitting Progress',
+          'Clear all checked-off (greyed out) stitches and return to Row 1?',
+          () => {
+            state.checkedStitches = {};
+            state.activeKnitRow = 1;
+            updateActiveRowUI();
+            renderCanvas();
+            saveToStorage();
+            showToast('Knitting progress reset', 'info');
+          }
+        );
+      });
+
+      // Paint Mode tool buttons
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => setActiveTool(btn.dataset.tool));
+      });
+
+      btnUndo.addEventListener('click', undo);
+      btnRedo.addEventListener('click', redo);
+
+      // Cut / Copy / Paste / Deselect
+      function cutSelection() {
+        if (!state.selection) return;
+        const { x1, y1, x2, y2 } = state.selection;
+        const w = x2 - x1 + 1;
+        const h = y2 - y1 + 1;
+        pushHistory();
+        const data = [];
+        for (let r = y1; r <= y2; r++) {
+          data.push(state.grid[r].slice(x1, x2 + 1));
+          for (let c = x1; c <= x2; c++) {
+            state.grid[r][c] = 0; // Reset cut tiles to Main Color (MC)
+          }
+        }
+        state.clipboard = { width: w, height: h, data };
+        updateSelectionButtons();
+        renderPaletteUI();
+        renderCanvas();
+        saveToStorage();
+        showToast(`Cut ${w}×${h} tile selection`, 'success');
+      }
+
+      function copySelection() {
+        if (!state.selection) return;
+        const { x1, y1, x2, y2 } = state.selection;
+        const w = x2 - x1 + 1;
+        const h = y2 - y1 + 1;
+        const data = [];
+        for (let r = y1; r <= y2; r++) {
+          data.push(state.grid[r].slice(x1, x2 + 1));
+        }
+        state.clipboard = { width: w, height: h, data };
+        updateSelectionButtons();
+        showToast(`Copied ${w}×${h} tile selection`, 'success');
+      }
+
+      btnCutSel.addEventListener('click', cutSelection);
+      btnCopySel.addEventListener('click', copySelection);
+      btnPasteSel.addEventListener('click', () => {
+        if (!state.clipboard) return;
+        setActiveTool('paste');
+        showToast('Click anywhere on the grid to paste');
+      });
+      btnClearSel.addEventListener('click', () => {
+        state.selection = null;
+        if (state.activeTool === 'paste') setActiveTool('select');
+        updateSelectionButtons();
+        renderCanvas();
+      });
+
+      // Mirroring toggles
+      btnMirrorH.addEventListener('click', () => {
+        state.mirrorH = !state.mirrorH;
+        btnMirrorH.classList.toggle('bg-yarn-accent/15', state.mirrorH);
+        btnMirrorH.classList.toggle('border-yarn-accent', state.mirrorH);
+        btnMirrorH.classList.toggle('text-yarn-accent', state.mirrorH);
+      });
+
+      btnMirrorV.addEventListener('click', () => {
+        state.mirrorV = !state.mirrorV;
+        btnMirrorV.classList.toggle('bg-yarn-accent/15', state.mirrorV);
+        btnMirrorV.classList.toggle('border-yarn-accent', state.mirrorV);
+        btnMirrorV.classList.toggle('text-yarn-accent', state.mirrorV);
+      });
+
+      // Add Yarn Color
+      document.getElementById('btnAddColor').addEventListener('click', () => {
+        if (state.palette.length >= 16) {
+          showToast('Maximum 16 yarn colors reached', 'error');
+          return;
+        }
+        pushHistory();
+        const extraHexes = ['#6D597A', '#355070', '#B56576', '#E56B6F', '#588157', '#A3B18A', '#BC6C25'];
+        const hex = extraHexes[state.palette.length % extraHexes.length];
+        state.palette.push({ name: `CC${state.palette.length}`, hex, pattern: 'solid', patternHex: '#F4EFE6' });
+        state.activeColorIdx = state.palette.length - 1;
+        renderPaletteUI();
+        saveToStorage();
+      });
+
+      // Selected Yarn Style (Base Color, Pattern Type, Pattern Color)
+      activeYarnBaseColor.addEventListener('input', e => {
+        const sw = state.palette[state.activeColorIdx];
+        if (!sw) return;
+        sw.hex = e.target.value.toUpperCase();
+        renderPaletteUI();
+        renderCanvas();
+        saveToStorage();
+      });
+
+      activeYarnPatternColor.addEventListener('input', e => {
+        const sw = state.palette[state.activeColorIdx];
+        if (!sw) return;
+        sw.patternHex = e.target.value.toUpperCase();
+        renderPaletteUI();
+        renderCanvas();
+        saveToStorage();
+      });
+
+      activeYarnPatternType.addEventListener('change', e => {
+        const sw = state.palette[state.activeColorIdx];
+        if (!sw) return;
+        pushHistory();
+        sw.pattern = e.target.value;
+        renderPaletteUI();
+        renderCanvas();
+        saveToStorage();
+      });
+
+      // Paint Scale & Repeat Preview
+      paintScaleRange.addEventListener('input', e => {
+        state.paintScale = Number(e.target.value);
+        paintScaleVal.textContent = `${state.paintScale}px`;
+        renderCanvas();
+        saveToStorage();
+      });
+
+      chkPaintRepeatPreview.addEventListener('change', e => {
+        state.paintRepeatPreview = e.target.checked;
+        renderCanvas();
+      });
+
+      // Grid Resize
+      document.getElementById('btnResizeGrid').addEventListener('click', () => {
+        const newW = Math.max(4, Math.min(80, parseInt(inputGridW.value, 10) || 16));
+        const newH = Math.max(4, Math.min(80, parseInt(inputGridH.value, 10) || 16));
+        inputGridW.value = newW;
+        inputGridH.value = newH;
+        if (newW === state.width && newH === state.height) return;
+
+        pushHistory();
+        const newGrid = Array.from({ length: newH }, (_, r) =>
+          Array.from({ length: newW }, (_, c) =>
+            r < state.height && c < state.width ? state.grid[r][c] : 0
+          )
+        );
+        state.width = newW;
+        state.height = newH;
+        state.grid = newGrid;
+        state.selection = null;
+        syncUI();
+        renderCanvas();
+        saveToStorage();
+        showToast(`Resized repeat to ${newW}×${newH}`, 'success');
+      });
+
+      // Shift / Wrap & Flip Pattern
+      function shiftPattern(dx, dy) {
+        pushHistory();
+        const newGrid = Array.from({ length: state.height }, () => Array(state.width).fill(0));
+        for (let r = 0; r < state.height; r++) {
+          for (let c = 0; c < state.width; c++) {
+            const nr = (r + dy + state.height) % state.height;
+            const nc = (c + dx + state.width) % state.width;
+            newGrid[nr][nc] = state.grid[r][c];
+          }
+        }
+        state.grid = newGrid;
+        renderCanvas();
+        saveToStorage();
+      }
+
+      document.getElementById('btnShiftLeft').addEventListener('click', () => shiftPattern(-1, 0));
+      document.getElementById('btnShiftRight').addEventListener('click', () => shiftPattern(1, 0));
+      document.getElementById('btnShiftUp').addEventListener('click', () => shiftPattern(0, -1));
+      document.getElementById('btnShiftDown').addEventListener('click', () => shiftPattern(0, 1));
+
+      document.getElementById('btnFlipH').addEventListener('click', () => {
+        pushHistory();
+        state.grid = state.grid.map(row => row.slice().reverse());
+        renderCanvas();
+        saveToStorage();
+      });
+
+      document.getElementById('btnFlipV').addEventListener('click', () => {
+        pushHistory();
+        state.grid = state.grid.slice().reverse();
+        renderCanvas();
+        saveToStorage();
+      });
+
+      // Load Starter Preset
+      document.getElementById('btnLoadPreset').addEventListener('click', () => {
+        const val = document.getElementById('selectPreset').value;
+        showConfirm(
+          'Load Pattern Motif',
+          'Replace your current pattern grid with this starter motif?',
+          () => {
+            pushHistory();
+            const preset = createPreset(val);
+            state.width = preset.width;
+            state.height = preset.height;
+            state.palette = preset.palette;
+            state.grid = preset.grid;
+            state.checkedStitches = {};
+            state.activeColorIdx = Math.min(1, state.palette.length - 1);
+            state.selection = null;
+            syncUI();
+            renderCanvas();
+            saveToStorage();
+            showToast('Loaded motif', 'success');
+          }
+        );
+      });
+
+      // Keyboard Shortcuts (Paint Mode)
+      window.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+        if (state.mode !== 'paint') return;
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redo();
+          else undo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x') {
+          if (state.selection) {
+            e.preventDefault();
+            cutSelection();
+          }
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+          if (state.selection) {
+            e.preventDefault();
+            copySelection();
+          }
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+          if (state.clipboard) {
+            e.preventDefault();
+            setActiveTool('paste');
+            showToast('Click on the grid to place pasted motif');
+          }
+        } else if (e.key.toLowerCase() === 'b') {
+          setActiveTool('pencil');
+        } else if (e.key.toLowerCase() === 'g') {
+          setActiveTool('fill');
+        } else if (e.key.toLowerCase() === 'i') {
+          setActiveTool('eyedropper');
+        } else if (e.key.toLowerCase() === 'm') {
+          setActiveTool('select');
+        } else if (e.key === 'Escape') {
+          state.selection = null;
+          if (state.activeTool === 'paste') setActiveTool('pencil');
+          updateSelectionButtons();
+          renderCanvas();
+        }
+      });
+
+      // ===================================================================
+      // DELAYED MOUSEOVER TOOLTIPS (1.5s DELAY FOR PAINT MODE TOOLS)
+      // ===================================================================
+      (function initShortcutTooltips() {
+        const tooltipEl = document.getElementById('customTooltip');
+        const labelEl = document.getElementById('tooltipLabel');
+        const shortcutEl = document.getElementById('tooltipShortcut');
+        const TOOLTIP_DELAY_MS = 1500;
+        let hoverTimer = null;
+
+        function hideTooltip() {
+          clearTimeout(hoverTimer);
+          hoverTimer = null;
+          tooltipEl.classList.add('opacity-0');
+          tooltipEl.classList.add('hidden');
+          tooltipEl.classList.remove('flex');
+        }
+
+        function showTooltipFor(target) {
+          const text = target.getAttribute('data-tooltip');
+          const shortcut = target.getAttribute('data-shortcut');
+          if (!text) return;
+
+          labelEl.textContent = text;
+          if (shortcut) {
+            shortcutEl.textContent = shortcut;
+            shortcutEl.classList.remove('hidden');
+          } else {
+            shortcutEl.classList.add('hidden');
+          }
+
+          // Make visible invisibly to measure dimensions
+          tooltipEl.classList.remove('hidden');
+          tooltipEl.classList.add('flex');
+          tooltipEl.classList.add('opacity-0');
+
+          const rect = target.getBoundingClientRect();
+          const tipRect = tooltipEl.getBoundingClientRect();
+          const gap = 8;
+
+          let top = rect.top - tipRect.height - gap;
+          if (top < 8) {
+            top = rect.bottom + gap;
+          }
+          let left = rect.left + rect.width / 2 - tipRect.width / 2;
+          left = Math.max(8, Math.min(window.innerWidth - tipRect.width - 8, left));
+
+          tooltipEl.style.top = `${Math.round(top)}px`;
+          tooltipEl.style.left = `${Math.round(left)}px`;
+
+          requestAnimationFrame(() => {
+            tooltipEl.classList.remove('opacity-0');
+          });
+        }
+
+        document.querySelectorAll('[data-tooltip]').forEach(el => {
+          el.addEventListener('mouseenter', () => {
+            clearTimeout(hoverTimer);
+            hoverTimer = setTimeout(() => showTooltipFor(el), TOOLTIP_DELAY_MS);
+          });
+          el.addEventListener('mouseleave', hideTooltip);
+          el.addEventListener('mousedown', hideTooltip);
+        });
+
+        window.addEventListener('scroll', hideTooltip, true);
+        window.addEventListener('keydown', hideTooltip);
+      })();
+
+      // ===================================================================
+      // SAVE / LOAD PROJECT JSON & EXPORT PNG
+      // ===================================================================
+      document.getElementById('btnSaveJson').addEventListener('click', () => {
+        try {
+          const project = {
+            app: 'PAINTswatch',
+            version: 1,
+            width: state.width,
+            height: state.height,
+            palette: state.palette,
+            grid: state.grid,
+            checkedStitches: state.checkedStitches,
+          };
+          const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `paintswatch-${state.width}x${state.height}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Saved pattern project (.json)', 'success');
+        } catch (err) {
+          showToast('Failed to save project', 'error');
+        }
+      });
+
+      document.getElementById('inputLoadJson').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!Array.isArray(data.grid) || !Array.isArray(data.palette)) {
+              throw new Error('Invalid pattern format');
+            }
+            pushHistory();
+            state.width = data.width || data.grid[0].length;
+            state.height = data.height || data.grid.length;
+            state.palette = data.palette.map(normalizeSwatch);
+            state.grid = data.grid;
+            state.checkedStitches = data.checkedStitches || {};
+            state.activeColorIdx = 0;
+            syncUI();
+            renderCanvas();
+            saveToStorage();
+            showToast('Pattern project loaded!', 'success');
+          } catch (err) {
+            showToast('Could not read pattern JSON file', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnExportPng').addEventListener('click', () => {
+        try {
+          const url = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `paintswatch-${state.mode}-${state.width}x${state.height}.png`;
+          a.click();
+          showToast('Exported chart as PNG', 'success');
+        } catch (err) {
+          showToast('Failed to export PNG', 'error');
+        }
+      });
+
+      // ===================================================================
+      // REAL-TIME IMAGE & PDF PATTERN IMPORTER
+      // ===================================================================
+      const importModal = document.getElementById('importModal');
+      const importSourceCanvas = document.getElementById('importSourceCanvas');
+      const importPreviewCanvas = document.getElementById('importPreviewCanvas');
+      const pdfPageControl = document.getElementById('pdfPageControl');
+
+      const impWidth = document.getElementById('importWidth');
+      const impHeight = document.getElementById('importHeight');
+      const impLockAspect = document.getElementById('importLockAspect');
+      const impColors = document.getElementById('importColors');
+      const impSampling = document.getElementById('importSampling');
+      const impDither = document.getElementById('importDither');
+      const impContrast = document.getElementById('importContrast');
+      const impBrightness = document.getElementById('importBrightness');
+      const cropTop = document.getElementById('cropTop');
+      const cropBottom = document.getElementById('cropBottom');
+      const cropLeft = document.getElementById('cropLeft');
+      const cropRight = document.getElementById('cropRight');
+      const impPdfPage = document.getElementById('importPdfPage');
+
+      function openImportModal() {
+        importModal.classList.remove('hidden');
+        importModal.classList.add('flex');
+      }
+
+      function closeImportModal() {
+        importModal.classList.add('hidden');
+        importModal.classList.remove('flex');
+      }
+
+      document.getElementById('btnCloseImport').addEventListener('click', closeImportModal);
+      document.getElementById('btnCancelImport').addEventListener('click', closeImportModal);
+
+      // File Input Handler (Supports Image & PDF)
+      document.getElementById('inputImportMedia').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = '';
+
+        // Reset crop sliders on new file
+        cropTop.value = 0;
+        cropBottom.value = 0;
+        cropLeft.value = 0;
+        cropRight.value = 0;
+        updateCropLabels();
+
+        document.getElementById('importFileName').textContent = `File: ${file.name} — Real-time preview`;
+
+        try {
+          if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+            if (!window.pdfjsLib) {
+              showToast('PDF library still loading. Please try again in a moment.', 'error');
+              return;
+            }
+            showToast('Loading PDF document...');
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            importState.isPdf = true;
+            importState.pdfDoc = pdf;
+            importState.pdfNumPages = pdf.numPages;
+            importState.pdfPage = 1;
+
+            pdfPageControl.classList.remove('hidden');
+            impPdfPage.min = 1;
+            impPdfPage.max = pdf.numPages;
+            impPdfPage.value = 1;
+            document.getElementById('importPdfPageLabel').textContent = `Page 1 of ${pdf.numPages}`;
+
+            await renderPdfPageToSource(1);
+            openImportModal();
+          } else {
+            importState.isPdf = false;
+            importState.pdfDoc = null;
+            pdfPageControl.classList.add('hidden');
+
+            const img = new Image();
+            const objUrl = URL.createObjectURL(file);
+            img.onload = () => {
+              const sCanvas = importState.sourceCanvas;
+              // Limit max working dimension for snappy real-time preview
+              const maxDim = 900;
+              let w = img.naturalWidth;
+              let h = img.naturalHeight;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              sCanvas.width = w;
+              sCanvas.height = h;
+              sCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              URL.revokeObjectURL(objUrl);
+
+              initImportDimensionsFromSource();
+              openImportModal();
+              runImportPreview();
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(objUrl);
+              showToast('Could not read image file', 'error');
+            };
+            img.src = objUrl;
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('Error loading file: ' + (err.message || 'Unsupported format'), 'error');
+        }
+      });
+
+      async function renderPdfPageToSource(pageNum) {
+        if (!importState.pdfDoc) return;
+        const page = await importState.pdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 2.0 });
+        const sCanvas = importState.sourceCanvas;
+        sCanvas.width = viewport.width;
+        sCanvas.height = viewport.height;
+        const sCtx = sCanvas.getContext('2d');
+        sCtx.fillStyle = '#FFFFFF';
+        sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
+        await page.render({ canvasContext: sCtx, viewport }).promise;
+        initImportDimensionsFromSource();
+        runImportPreview();
+      }
+
+      function initImportDimensionsFromSource() {
+        const sw = importState.sourceCanvas.width;
+        const sh = importState.sourceCanvas.height;
+        importState.aspectRatio = sw / Math.max(1, sh);
+        const targetW = 24;
+        const targetH = Math.max(6, Math.min(80, Math.round(targetW / importState.aspectRatio)));
+        impWidth.value = targetW;
+        impHeight.value = targetH;
+        document.getElementById('importWidthVal').textContent = targetW;
+        document.getElementById('importHeightVal').textContent = targetH;
+        document.getElementById('importSourceDims').textContent = `${sw}×${sh}px`;
+      }
+
+      function updateCropLabels() {
+        document.getElementById('cropTopVal').textContent = `${cropTop.value}%`;
+        document.getElementById('cropBottomVal').textContent = `${cropBottom.value}%`;
+        document.getElementById('cropLeftVal').textContent = `${cropLeft.value}%`;
+        document.getElementById('cropRightVal').textContent = `${cropRight.value}%`;
+      }
+
+      function scheduleImportPreview() {
+        clearTimeout(importState.debounceTimer);
+        importState.debounceTimer = setTimeout(runImportPreview, 25);
+      }
+
+      // Color helpers for K-Means Quantization
+      function rgbToHex(r, g, b) {
+        return (
+          '#' +
+          [r, g, b]
+            .map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0'))
+            .join('')
+            .toUpperCase()
+        );
+      }
+
+      function colorDistSq(c1, c2) {
+        const dr = c1[0] - c2[0];
+        const dg = c1[1] - c2[1];
+        const db = c1[2] - c2[2];
+        return dr * dr * 0.299 + dg * dg * 0.587 + db * db * 0.114;
+      }
+
+      /**
+       * Fast deterministic K-Means++ color quantization to reduce image colors
+       * to a clean knit-ready yarn palette.
+       */
+      function quantizePixels(pixels, k) {
+        const n = pixels.length;
+        if (n === 0) return { centroids: [[244, 239, 230]], assignments: [] };
+
+        // Pick initial centroids via farthest-point deterministic seeding
+        const centroids = [pixels[0].slice()];
+        while (centroids.length < k) {
+          let bestIdx = 0;
+          let maxDist = -1;
+          for (let i = 0; i < n; i++) {
+            let minD = Infinity;
+            for (let c = 0; c < centroids.length; c++) {
+              const d = colorDistSq(pixels[i], centroids[c]);
+              if (d < minD) minD = d;
+            }
+            if (minD > maxDist) {
+              maxDist = minD;
+              bestIdx = i;
+            }
+          }
+          if (maxDist <= 0) break;
+          centroids.push(pixels[bestIdx].slice());
+        }
+
+        const actualK = centroids.length;
+        const assignments = new Int32Array(n);
+
+        // Run 8 K-Means refinement iterations
+        for (let iter = 0; iter < 8; iter++) {
+          const sums = Array.from({ length: actualK }, () => [0, 0, 0, 0]);
+          for (let i = 0; i < n; i++) {
+            let bestC = 0;
+            let bestD = Infinity;
+            for (let c = 0; c < actualK; c++) {
+              const d = colorDistSq(pixels[i], centroids[c]);
+              if (d < bestD) {
+                bestD = d;
+                bestC = c;
+              }
+            }
+            assignments[i] = bestC;
+            sums[bestC][0] += pixels[i][0];
+            sums[bestC][1] += pixels[i][1];
+            sums[bestC][2] += pixels[i][2];
+            sums[bestC][3] += 1;
+          }
+
+          for (let c = 0; c < actualK; c++) {
+            if (sums[c][3] > 0) {
+              centroids[c][0] = sums[c][0] / sums[c][3];
+              centroids[c][1] = sums[c][1] / sums[c][3];
+              centroids[c][2] = sums[c][2] / sums[c][3];
+            }
+          }
+        }
+
+        // Sort palette from lightest to darkest for tidy yarn ordering
+        const order = centroids
+          .map((c, i) => ({ idx: i, lum: c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114 }))
+          .sort((a, b) => b.lum - a.lum);
+
+        const remap = new Int32Array(actualK);
+        const sortedCentroids = order.map((item, newIdx) => {
+          remap[item.idx] = newIdx;
+          return centroids[item.idx];
+        });
+
+        for (let i = 0; i < n; i++) {
+          assignments[i] = remap[assignments[i]];
+        }
+
+        return { centroids: sortedCentroids, assignments };
+      }
+
+      /**
+       * Parses the cropped source image/PDF according to current modal sliders
+       * and updates both the crop overlay and the live knitting tile preview.
+       */
+      function runImportPreview() {
+        const src = importState.sourceCanvas;
+        if (!src.width || !src.height) return;
+
+        // 1. Compute crop rectangle
+        const cTop = (Number(cropTop.value) / 100) * src.height;
+        const cBot = (Number(cropBottom.value) / 100) * src.height;
+        const cLeft = (Number(cropLeft.value) / 100) * src.width;
+        const cRight = (Number(cropRight.value) / 100) * src.width;
+
+        const cropX = Math.floor(cLeft);
+        const cropY = Math.floor(cTop);
+        const cropW = Math.max(4, Math.floor(src.width - cLeft - cRight));
+        const cropH = Math.max(4, Math.floor(src.height - cTop - cBot));
+
+        // 2. Draw source preview with visual crop frame
+        importSourceCanvas.width = src.width;
+        importSourceCanvas.height = src.height;
+        const sCtx = importSourceCanvas.getContext('2d');
+        sCtx.drawImage(src, 0, 0);
+
+        // Dim outside crop area
+        sCtx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        sCtx.fillRect(0, 0, src.width, cropY);
+        sCtx.fillRect(0, cropY + cropH, src.width, src.height - (cropY + cropH));
+        sCtx.fillRect(0, cropY, cropX, cropH);
+        sCtx.fillRect(cropX + cropW, cropY, src.width - (cropX + cropW), cropH);
+
+        // Highlight crop rectangle
+        sCtx.strokeStyle = '#C2593F';
+        sCtx.lineWidth = Math.max(2, src.width * 0.006);
+        sCtx.strokeRect(cropX, cropY, cropW, cropH);
+
+        // 3. Sample cropped region into target W x H grid
+        const targetW = Number(impWidth.value);
+        const targetH = Number(impHeight.value);
+        const maxColors = Number(impColors.value);
+        const sampling = impSampling.value;
+        const dither = impDither.value;
+        const contrastVal = Number(impContrast.value);
+        const brightnessVal = Number(impBrightness.value);
+
+        document.getElementById('importParsedDims').textContent = `${targetW} × ${targetH} tiles`;
+
+        const srcData = src.getContext('2d').getImageData(cropX, cropY, cropW, cropH).data;
+        const pixels = [];
+        const contrastFactor = (259 * (contrastVal + 255)) / (255 * (259 - contrastVal));
+
+        for (let r = 0; r < targetH; r++) {
+          for (let c = 0; c < targetW; c++) {
+            let rr = 0, gg = 0, bb = 0;
+
+            if (sampling === 'center') {
+              const px = Math.min(cropW - 1, Math.floor(((c + 0.5) / targetW) * cropW));
+              const py = Math.min(cropH - 1, Math.floor(((r + 0.5) / targetH) * cropH));
+              const idx = (py * cropW + px) * 4;
+              rr = srcData[idx];
+              gg = srcData[idx + 1];
+              bb = srcData[idx + 2];
+            } else {
+              // Area average
+              const x0 = Math.floor((c / targetW) * cropW);
+              const x1 = Math.max(x0 + 1, Math.floor(((c + 1) / targetW) * cropW));
+              const y0 = Math.floor((r / targetH) * cropH);
+              const y1 = Math.max(y0 + 1, Math.floor(((r + 1) / targetH) * cropH));
+              let count = 0;
+              for (let py = y0; py < y1 && py < cropH; py++) {
+                for (let px = x0; px < x1 && px < cropW; px++) {
+                  const idx = (py * cropW + px) * 4;
+                  rr += srcData[idx];
+                  gg += srcData[idx + 1];
+                  bb += srcData[idx + 2];
+                  count++;
+                }
+              }
+              if (count > 0) {
+                rr /= count;
+                gg /= count;
+                bb /= count;
+              }
+            }
+
+            // Apply brightness & contrast adjustments
+            rr = Math.max(0, Math.min(255, contrastFactor * (rr - 128) + 128 + brightnessVal));
+            gg = Math.max(0, Math.min(255, contrastFactor * (gg - 128) + 128 + brightnessVal));
+            bb = Math.max(0, Math.min(255, contrastFactor * (bb - 128) + 128 + brightnessVal));
+
+            pixels.push([rr, gg, bb]);
+          }
+        }
+
+        // 4. Quantize to yarn palette
+        const { centroids, assignments } = quantizePixels(pixels, maxColors);
+        const grid = Array.from({ length: targetH }, () => Array(targetW).fill(0));
+
+        if (dither === 'floyd') {
+          // Floyd-Steinberg error diffusion onto quantized centroids
+          const buf = pixels.map(p => p.slice());
+          for (let r = 0; r < targetH; r++) {
+            for (let c = 0; c < targetW; c++) {
+              const i = r * targetW + c;
+              const oldP = buf[i];
+              let bestC = 0;
+              let bestD = Infinity;
+              for (let k = 0; k < centroids.length; k++) {
+                const d = colorDistSq(oldP, centroids[k]);
+                if (d < bestD) {
+                  bestD = d;
+                  bestC = k;
+                }
+              }
+              grid[r][c] = bestC;
+              const newP = centroids[bestC];
+              const errR = oldP[0] - newP[0];
+              const errG = oldP[1] - newP[1];
+              const errB = oldP[2] - newP[2];
+
+              const distribute = (nc, nr, weight) => {
+                if (nc >= 0 && nc < targetW && nr >= 0 && nr < targetH) {
+                  const ni = nr * targetW + nc;
+                  buf[ni][0] += errR * weight;
+                  buf[ni][1] += errG * weight;
+                  buf[ni][2] += errB * weight;
+                }
+              };
+              distribute(c + 1, r, 7 / 16);
+              distribute(c - 1, r + 1, 3 / 16);
+              distribute(c, r + 1, 5 / 16);
+              distribute(c + 1, r + 1, 1 / 16);
+            }
+          }
+        } else {
+          for (let r = 0; r < targetH; r++) {
+            for (let c = 0; c < targetW; c++) {
+              grid[r][c] = assignments[r * targetW + c];
+            }
+          }
+        }
+
+        const palette = centroids.map((c, idx) => ({
+          name: idx === 0 ? 'MC' : `CC${idx}`,
+          hex: rgbToHex(c[0], c[1], c[2]),
+          pattern: 'solid',
+          patternHex: '#262320',
+        }));
+
+        importState.parsedGrid = grid;
+        importState.parsedPalette = palette;
+
+        // 5. Render live square-tile preview canvas
+        const cellPx = Math.max(4, Math.min(18, Math.floor(320 / Math.max(targetW, targetH))));
+        importPreviewCanvas.width = targetW * cellPx;
+        importPreviewCanvas.height = targetH * cellPx;
+        const pCtx = importPreviewCanvas.getContext('2d');
+
+        for (let r = 0; r < targetH; r++) {
+          for (let c = 0; c < targetW; c++) {
+            pCtx.fillStyle = palette[grid[r][c]].hex;
+            pCtx.fillRect(c * cellPx, r * cellPx, cellPx, cellPx);
+          }
+        }
+        if (cellPx >= 6) {
+          pCtx.strokeStyle = 'rgba(0,0,0,0.12)';
+          pCtx.lineWidth = 1;
+          for (let c = 0; c <= targetW; c++) {
+            pCtx.beginPath();
+            pCtx.moveTo(c * cellPx + 0.5, 0);
+            pCtx.lineTo(c * cellPx + 0.5, targetH * cellPx);
+            pCtx.stroke();
+          }
+          for (let r = 0; r <= targetH; r++) {
+            pCtx.beginPath();
+            pCtx.moveTo(0, r * cellPx + 0.5);
+            pCtx.lineTo(targetW * cellPx, r * cellPx + 0.5);
+            pCtx.stroke();
+          }
+        }
+
+        // 6. Render extracted palette swatches
+        const palEl = document.getElementById('importExtractedPalette');
+        palEl.innerHTML = '';
+        palette.forEach(sw => {
+          const pill = document.createElement('div');
+          pill.className = 'flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-yarn-border text-[11px] font-mono';
+          pill.innerHTML = `<span class="w-3.5 h-3.5 rounded border border-black/15" style="background:${sw.hex}"></span><span>${sw.name} ${sw.hex}</span>`;
+          palEl.appendChild(pill);
+        });
+      }
+
+      // Wire up real-time import slider listeners
+      impWidth.addEventListener('input', () => {
+        const w = Number(impWidth.value);
+        document.getElementById('importWidthVal').textContent = w;
+        if (impLockAspect.checked) {
+          const h = Math.max(6, Math.min(80, Math.round(w / importState.aspectRatio)));
+          impHeight.value = h;
+          document.getElementById('importHeightVal').textContent = h;
+        }
+        scheduleImportPreview();
+      });
+
+      impHeight.addEventListener('input', () => {
+        const h = Number(impHeight.value);
+        document.getElementById('importHeightVal').textContent = h;
+        if (impLockAspect.checked) {
+          const w = Math.max(6, Math.min(80, Math.round(h * importState.aspectRatio)));
+          impWidth.value = w;
+          document.getElementById('importWidthVal').textContent = w;
+        }
+        scheduleImportPreview();
+      });
+
+      impColors.addEventListener('input', () => {
+        document.getElementById('importColorsVal').textContent = impColors.value;
+        scheduleImportPreview();
+      });
+
+      impContrast.addEventListener('input', () => {
+        document.getElementById('importContrastVal').textContent = impContrast.value;
+        scheduleImportPreview();
+      });
+
+      impBrightness.addEventListener('input', () => {
+        document.getElementById('importBrightnessVal').textContent = impBrightness.value;
+        scheduleImportPreview();
+      });
+
+      impSampling.addEventListener('change', scheduleImportPreview);
+      impDither.addEventListener('change', scheduleImportPreview);
+
+      [cropTop, cropBottom, cropLeft, cropRight].forEach(el => {
+        el.addEventListener('input', () => {
+          updateCropLabels();
+          scheduleImportPreview();
+        });
+      });
+
+      document.getElementById('btnResetCrop').addEventListener('click', () => {
+        cropTop.value = 0;
+        cropBottom.value = 0;
+        cropLeft.value = 0;
+        cropRight.value = 0;
+        updateCropLabels();
+        scheduleImportPreview();
+      });
+
+      // PDF Page navigation
+      impPdfPage.addEventListener('change', () => {
+        const p = Number(impPdfPage.value);
+        importState.pdfPage = p;
+        document.getElementById('importPdfPageLabel').textContent = `Page ${p} of ${importState.pdfNumPages}`;
+        renderPdfPageToSource(p);
+      });
+
+      document.getElementById('btnPdfPrev').addEventListener('click', () => {
+        if (importState.pdfPage > 1) {
+          importState.pdfPage--;
+          impPdfPage.value = importState.pdfPage;
+          document.getElementById('importPdfPageLabel').textContent = `Page ${importState.pdfPage} of ${importState.pdfNumPages}`;
+          renderPdfPageToSource(importState.pdfPage);
+        }
+      });
+
+      document.getElementById('btnPdfNext').addEventListener('click', () => {
+        if (importState.pdfPage < importState.pdfNumPages) {
+          importState.pdfPage++;
+          impPdfPage.value = importState.pdfPage;
+          document.getElementById('importPdfPageLabel').textContent = `Page ${importState.pdfPage} of ${importState.pdfNumPages}`;
+          renderPdfPageToSource(importState.pdfPage);
+        }
+      });
+
+      // Confirm Import
+      document.getElementById('btnConfirmImport').addEventListener('click', () => {
+        if (!importState.parsedGrid || !importState.parsedPalette) return;
+        pushHistory();
+        state.height = importState.parsedGrid.length;
+        state.width = importState.parsedGrid[0].length;
+        state.grid = cloneGrid(importState.parsedGrid);
+        state.palette = importState.parsedPalette.map(c => ({ ...c }));
+        state.checkedStitches = {};
+        state.activeKnitRow = 1;
+        state.activeColorIdx = Math.min(1, state.palette.length - 1);
+        state.selection = null;
+
+        closeImportModal();
+        syncUI();
+        renderCanvas();
+        saveToStorage();
+        showToast(`Imported ${state.width}×${state.height} pattern (${state.palette.length} colors)`, 'success');
+      });
+
+      // ===================================================================
+      // INITIALIZE APP
+      // ===================================================================
+      loadFromStorage();
+      setMode('knit'); // Knit Mode is the default mode
+    })();
+  </script>
+</body>
+</html>
