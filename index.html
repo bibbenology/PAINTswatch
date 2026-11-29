@@ -95,13 +95,13 @@
           <span class="hidden md:inline">Save</span>
         </button>
 
-        <label title="Load pattern project (.json)"
+        <label title="Load project (.json) or import image/PDF"
           class="cursor-pointer px-2.5 py-1.5 rounded-lg border border-yarn-border bg-white hover:bg-yarn-bg text-xs font-medium text-yarn-ink transition-colors flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-yarn-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
           <span class="hidden md:inline">Load</span>
-          <input id="inputLoadJson" type="file" accept=".json,application/json" class="hidden" />
+          <input id="inputLoadJson" type="file" accept=".json,application/json,image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.pdf,application/pdf" class="sr-only" />
         </label>
 
         <button id="btnExportPng" title="Export chart as PNG image"
@@ -328,20 +328,20 @@
         </div>
 
         <!-- Import Image / PDF Card -->
-        <div class="bg-gradient-to-br from-yarn-accent/10 to-amber-50 border border-yarn-accent/25 rounded-2xl p-4 shadow-sm">
+        <div id="importDropZone" class="bg-gradient-to-br from-yarn-accent/10 to-amber-50 border border-yarn-accent/25 rounded-2xl p-4 shadow-sm transition-all">
           <div class="flex items-center justify-between mb-1.5">
             <h2 class="text-xs font-bold uppercase tracking-wider text-yarn-accent">Import Pattern</h2>
             <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/80 text-yarn-accent border border-yarn-accent/20">IMG / PDF</span>
           </div>
           <p class="text-[11px] text-yarn-muted mb-2.5 leading-relaxed">
-            Parse an image or PDF chart into a square-tile knitting repeat with live preview settings.
+            Drop or choose an image (PNG, JPG, WebP, SVG) or PDF chart to parse into a knitting repeat.
           </p>
           <label class="w-full cursor-pointer py-2 px-3 rounded-xl bg-yarn-accent hover:bg-yarn-accentHover text-white text-xs font-semibold transition-colors shadow-sm flex items-center justify-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
             Choose Image or PDF
-            <input id="inputImportMedia" type="file" accept="image/*,.pdf,application/pdf" class="hidden" />
+            <input id="inputImportMedia" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.pdf,application/pdf" class="sr-only" />
           </label>
         </div>
 
@@ -708,14 +708,61 @@
     (function () {
       'use strict';
 
-      // Configure PDF.js worker safely
-      try {
-        if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        }
-      } catch (err) {
-        console.warn('PDF.js worker configuration warning:', err);
+      // PDF.js worker URLs (loaded as a same-origin Blob to prevent cross-origin Worker blocks on GitHub Pages)
+      const PDFJS_SCRIPT_FALLBACK = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+      const PDFJS_WORKER_URLS = [
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+      ];
+      let pdfWorkerReadyPromise = null;
+      let pdfUseDisableWorker = false;
+
+      /**
+       * Ensures PDF.js and a same-origin Blob Web Worker are ready before parsing PDFs.
+       * Falls back to disableWorker mode if worker creation is restricted.
+       */
+      function ensurePdfJsReady() {
+        if (pdfWorkerReadyPromise) return pdfWorkerReadyPromise;
+        pdfWorkerReadyPromise = (async () => {
+          if (!window.pdfjsLib) {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement('script');
+              s.src = PDFJS_SCRIPT_FALLBACK;
+              s.onload = resolve;
+              s.onerror = () => reject(new Error('Could not load PDF.js library'));
+              document.head.appendChild(s);
+            });
+          }
+          if (!window.pdfjsLib) {
+            throw new Error('PDF.js library unavailable');
+          }
+
+          // Fetch worker script and convert to a same-origin Blob URL so browsers allow Worker execution
+          let blobLoaded = false;
+          for (const url of PDFJS_WORKER_URLS) {
+            try {
+              const resp = await fetch(url, { mode: 'cors' });
+              if (!resp.ok) continue;
+              const code = await resp.text();
+              const blob = new Blob([code], { type: 'application/javascript' });
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
+              blobLoaded = true;
+              break;
+            } catch (err) {
+              console.warn('PDF worker fetch failed for', url, err);
+            }
+          }
+
+          if (!blobLoaded) {
+            pdfUseDisableWorker = true;
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URLS[0];
+          }
+          return window.pdfjsLib;
+        })().catch(err => {
+          pdfWorkerReadyPromise = null;
+          throw err;
+        });
+        return pdfWorkerReadyPromise;
       }
 
       // ===================================================================
@@ -2353,6 +2400,16 @@
       document.getElementById('inputLoadJson').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
+        const nameLower = (file.name || '').toLowerCase();
+        const isJson = file.type === 'application/json' || nameLower.endsWith('.json');
+
+        // If the user picks an image or PDF from the top bar Load button, route it to the Pattern Importer
+        if (!isJson) {
+          e.target.value = '';
+          handleMediaImportFile(file);
+          return;
+        }
+
         const reader = new FileReader();
         reader.onload = ev => {
           try {
@@ -2427,11 +2484,43 @@
       document.getElementById('btnCloseImport').addEventListener('click', closeImportModal);
       document.getElementById('btnCancelImport').addEventListener('click', closeImportModal);
 
-      // File Input Handler (Supports Image & PDF)
-      document.getElementById('inputImportMedia').addEventListener('change', async e => {
-        const file = e.target.files[0];
+      /**
+       * Helper to load an Image element from a File using FileReader (with ObjectURL fallback).
+       */
+      function loadImageFromFile(file) {
+        return new Promise((resolve, reject) => {
+          const loadFromSrc = (src, revokeOnDone) => {
+            const img = new Image();
+            img.onload = () => {
+              if (revokeOnDone) URL.revokeObjectURL(src);
+              resolve(img);
+            };
+            img.onerror = () => {
+              if (revokeOnDone) URL.revokeObjectURL(src);
+              reject(new Error('Browser could not decode this image file.'));
+            };
+            img.src = src;
+          };
+
+          const reader = new FileReader();
+          reader.onload = ev => loadFromSrc(ev.target.result, false);
+          reader.onerror = () => {
+            try {
+              const objUrl = URL.createObjectURL(file);
+              loadFromSrc(objUrl, true);
+            } catch (err) {
+              reject(new Error('Could not read image file.'));
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /**
+       * Unified handler for importing any image (PNG, JPG, WebP, GIF, BMP, SVG) or PDF file.
+       */
+      async function handleMediaImportFile(file) {
         if (!file) return;
-        e.target.value = '';
 
         // Reset crop sliders on new file
         cropTop.value = 0;
@@ -2442,15 +2531,32 @@
 
         document.getElementById('importFileName').textContent = `File: ${file.name} — Real-time preview`;
 
+        const nameLower = (file.name || '').toLowerCase();
+        const isPdf = file.type === 'application/pdf' || nameLower.endsWith('.pdf');
+
         try {
-          if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-            if (!window.pdfjsLib) {
-              showToast('PDF library still loading. Please try again in a moment.', 'error');
-              return;
-            }
+          if (isPdf) {
             showToast('Loading PDF document...');
+            const pdfjs = await ensurePdfJsReady();
             const arrayBuffer = await file.arrayBuffer();
-            const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const pdfBytes = new Uint8Array(arrayBuffer);
+
+            let pdf;
+            try {
+              pdf = await pdfjs.getDocument({
+                data: pdfBytes,
+                disableWorker: pdfUseDisableWorker,
+              }).promise;
+            } catch (workerErr) {
+              // Retry without web worker if the environment blocked worker startup
+              console.warn('PDF worker load failed, retrying without worker:', workerErr);
+              pdfUseDisableWorker = true;
+              pdf = await pdfjs.getDocument({
+                data: new Uint8Array(arrayBuffer.slice(0)),
+                disableWorker: true,
+              }).promise;
+            }
+
             importState.isPdf = true;
             importState.pdfDoc = pdf;
             importState.pdfNumPages = pdf.numPages;
@@ -2469,53 +2575,89 @@
             importState.pdfDoc = null;
             pdfPageControl.classList.add('hidden');
 
-            const img = new Image();
-            const objUrl = URL.createObjectURL(file);
-            img.onload = () => {
-              const sCanvas = importState.sourceCanvas;
-              // Limit max working dimension for snappy real-time preview
-              const maxDim = 900;
-              let w = img.naturalWidth;
-              let h = img.naturalHeight;
-              if (w > maxDim || h > maxDim) {
-                const ratio = Math.min(maxDim / w, maxDim / h);
-                w = Math.round(w * ratio);
-                h = Math.round(h * ratio);
-              }
-              sCanvas.width = w;
-              sCanvas.height = h;
-              sCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
-              URL.revokeObjectURL(objUrl);
+            const img = await loadImageFromFile(file);
+            const sCanvas = importState.sourceCanvas;
+            const maxDim = 900;
+            let w = img.naturalWidth || img.width || 400;
+            let h = img.naturalHeight || img.height || 400;
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.max(1, Math.round(w * ratio));
+              h = Math.max(1, Math.round(h * ratio));
+            }
+            sCanvas.width = w;
+            sCanvas.height = h;
+            const sCtx = sCanvas.getContext('2d', { willReadFrequently: true });
+            // Fill white background so transparent PNGs/SVGs don't turn black
+            sCtx.fillStyle = '#FFFFFF';
+            sCtx.fillRect(0, 0, w, h);
+            sCtx.drawImage(img, 0, 0, w, h);
 
-              initImportDimensionsFromSource();
-              openImportModal();
-              runImportPreview();
-            };
-            img.onerror = () => {
-              URL.revokeObjectURL(objUrl);
-              showToast('Could not read image file', 'error');
-            };
-            img.src = objUrl;
+            initImportDimensionsFromSource();
+            openImportModal();
+            runImportPreview();
           }
         } catch (err) {
-          console.error(err);
-          showToast('Error loading file: ' + (err.message || 'Unsupported format'), 'error');
+          console.error('Pattern import error:', err);
+          showToast('Import failed: ' + (err && err.message ? err.message : 'Unsupported file format'), 'error');
+        }
+      }
+
+      // File Input Handler (Supports Image & PDF)
+      document.getElementById('inputImportMedia').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          await handleMediaImportFile(file);
+        } finally {
+          e.target.value = '';
         }
       });
 
+      // Drag & Drop support on the Import Pattern card
+      const importDropZone = document.getElementById('importDropZone');
+      if (importDropZone) {
+        ['dragenter', 'dragover'].forEach(evt => {
+          importDropZone.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            importDropZone.classList.add('ring-2', 'ring-yarn-accent');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          importDropZone.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            importDropZone.classList.remove('ring-2', 'ring-yarn-accent');
+          });
+        });
+        importDropZone.addEventListener('drop', e => {
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) handleMediaImportFile(file);
+        });
+      }
+
       async function renderPdfPageToSource(pageNum) {
         if (!importState.pdfDoc) return;
-        const page = await importState.pdfDoc.getPage(pageNum);
-        const viewport = page.getViewport({ scale: 2.0 });
-        const sCanvas = importState.sourceCanvas;
-        sCanvas.width = viewport.width;
-        sCanvas.height = viewport.height;
-        const sCtx = sCanvas.getContext('2d');
-        sCtx.fillStyle = '#FFFFFF';
-        sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
-        await page.render({ canvasContext: sCtx, viewport }).promise;
-        initImportDimensionsFromSource();
-        runImportPreview();
+        try {
+          const page = await importState.pdfDoc.getPage(pageNum);
+          const baseViewport = page.getViewport({ scale: 1.0 });
+          const targetScale = Math.min(2.0, 1200 / Math.max(baseViewport.width, baseViewport.height, 1));
+          const viewport = page.getViewport({ scale: Math.max(1.0, targetScale) });
+
+          const sCanvas = importState.sourceCanvas;
+          sCanvas.width = Math.round(viewport.width);
+          sCanvas.height = Math.round(viewport.height);
+          const sCtx = sCanvas.getContext('2d', { willReadFrequently: true });
+          sCtx.fillStyle = '#FFFFFF';
+          sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
+          await page.render({ canvasContext: sCtx, viewport }).promise;
+          initImportDimensionsFromSource();
+          runImportPreview();
+        } catch (err) {
+          console.error('PDF page render error:', err);
+          showToast('Could not render PDF page ' + pageNum, 'error');
+        }
       }
 
       function initImportDimensionsFromSource() {
@@ -2644,192 +2786,197 @@
        * and updates both the crop overlay and the live knitting tile preview.
        */
       function runImportPreview() {
-        const src = importState.sourceCanvas;
-        if (!src.width || !src.height) return;
+        try {
+          const src = importState.sourceCanvas;
+          if (!src.width || !src.height) return;
 
-        // 1. Compute crop rectangle
-        const cTop = (Number(cropTop.value) / 100) * src.height;
-        const cBot = (Number(cropBottom.value) / 100) * src.height;
-        const cLeft = (Number(cropLeft.value) / 100) * src.width;
-        const cRight = (Number(cropRight.value) / 100) * src.width;
+          // 1. Compute clamped crop rectangle
+          const cTop = (Number(cropTop.value) / 100) * src.height;
+          const cBot = (Number(cropBottom.value) / 100) * src.height;
+          const cLeft = (Number(cropLeft.value) / 100) * src.width;
+          const cRight = (Number(cropRight.value) / 100) * src.width;
 
-        const cropX = Math.floor(cLeft);
-        const cropY = Math.floor(cTop);
-        const cropW = Math.max(4, Math.floor(src.width - cLeft - cRight));
-        const cropH = Math.max(4, Math.floor(src.height - cTop - cBot));
+          const cropX = Math.max(0, Math.min(src.width - 1, Math.floor(cLeft)));
+          const cropY = Math.max(0, Math.min(src.height - 1, Math.floor(cTop)));
+          const cropW = Math.max(1, Math.min(src.width - cropX, Math.floor(src.width - cLeft - cRight)));
+          const cropH = Math.max(1, Math.min(src.height - cropY, Math.floor(src.height - cTop - cBot)));
 
-        // 2. Draw source preview with visual crop frame
-        importSourceCanvas.width = src.width;
-        importSourceCanvas.height = src.height;
-        const sCtx = importSourceCanvas.getContext('2d');
-        sCtx.drawImage(src, 0, 0);
+          // 2. Draw source preview with visual crop frame
+          importSourceCanvas.width = src.width;
+          importSourceCanvas.height = src.height;
+          const sCtx = importSourceCanvas.getContext('2d');
+          sCtx.drawImage(src, 0, 0);
 
-        // Dim outside crop area
-        sCtx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-        sCtx.fillRect(0, 0, src.width, cropY);
-        sCtx.fillRect(0, cropY + cropH, src.width, src.height - (cropY + cropH));
-        sCtx.fillRect(0, cropY, cropX, cropH);
-        sCtx.fillRect(cropX + cropW, cropY, src.width - (cropX + cropW), cropH);
+          // Dim outside crop area
+          sCtx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+          sCtx.fillRect(0, 0, src.width, cropY);
+          sCtx.fillRect(0, cropY + cropH, src.width, src.height - (cropY + cropH));
+          sCtx.fillRect(0, cropY, cropX, cropH);
+          sCtx.fillRect(cropX + cropW, cropY, src.width - (cropX + cropW), cropH);
 
-        // Highlight crop rectangle
-        sCtx.strokeStyle = '#C2593F';
-        sCtx.lineWidth = Math.max(2, src.width * 0.006);
-        sCtx.strokeRect(cropX, cropY, cropW, cropH);
+          // Highlight crop rectangle
+          sCtx.strokeStyle = '#C2593F';
+          sCtx.lineWidth = Math.max(2, src.width * 0.006);
+          sCtx.strokeRect(cropX, cropY, cropW, cropH);
 
-        // 3. Sample cropped region into target W x H grid
-        const targetW = Number(impWidth.value);
-        const targetH = Number(impHeight.value);
-        const maxColors = Number(impColors.value);
-        const sampling = impSampling.value;
-        const dither = impDither.value;
-        const contrastVal = Number(impContrast.value);
-        const brightnessVal = Number(impBrightness.value);
+          // 3. Sample cropped region into target W x H grid
+          const targetW = Number(impWidth.value);
+          const targetH = Number(impHeight.value);
+          const maxColors = Number(impColors.value);
+          const sampling = impSampling.value;
+          const dither = impDither.value;
+          const contrastVal = Number(impContrast.value);
+          const brightnessVal = Number(impBrightness.value);
 
-        document.getElementById('importParsedDims').textContent = `${targetW} × ${targetH} tiles`;
+          document.getElementById('importParsedDims').textContent = `${targetW} × ${targetH} tiles`;
 
-        const srcData = src.getContext('2d').getImageData(cropX, cropY, cropW, cropH).data;
-        const pixels = [];
-        const contrastFactor = (259 * (contrastVal + 255)) / (255 * (259 - contrastVal));
+          const srcData = src.getContext('2d', { willReadFrequently: true }).getImageData(cropX, cropY, cropW, cropH).data;
+          const pixels = [];
+          const contrastFactor = (259 * (contrastVal + 255)) / (255 * (259 - contrastVal));
 
-        for (let r = 0; r < targetH; r++) {
-          for (let c = 0; c < targetW; c++) {
-            let rr = 0, gg = 0, bb = 0;
-
-            if (sampling === 'center') {
-              const px = Math.min(cropW - 1, Math.floor(((c + 0.5) / targetW) * cropW));
-              const py = Math.min(cropH - 1, Math.floor(((r + 0.5) / targetH) * cropH));
-              const idx = (py * cropW + px) * 4;
-              rr = srcData[idx];
-              gg = srcData[idx + 1];
-              bb = srcData[idx + 2];
-            } else {
-              // Area average
-              const x0 = Math.floor((c / targetW) * cropW);
-              const x1 = Math.max(x0 + 1, Math.floor(((c + 1) / targetW) * cropW));
-              const y0 = Math.floor((r / targetH) * cropH);
-              const y1 = Math.max(y0 + 1, Math.floor(((r + 1) / targetH) * cropH));
-              let count = 0;
-              for (let py = y0; py < y1 && py < cropH; py++) {
-                for (let px = x0; px < x1 && px < cropW; px++) {
-                  const idx = (py * cropW + px) * 4;
-                  rr += srcData[idx];
-                  gg += srcData[idx + 1];
-                  bb += srcData[idx + 2];
-                  count++;
-                }
-              }
-              if (count > 0) {
-                rr /= count;
-                gg /= count;
-                bb /= count;
-              }
-            }
-
-            // Apply brightness & contrast adjustments
-            rr = Math.max(0, Math.min(255, contrastFactor * (rr - 128) + 128 + brightnessVal));
-            gg = Math.max(0, Math.min(255, contrastFactor * (gg - 128) + 128 + brightnessVal));
-            bb = Math.max(0, Math.min(255, contrastFactor * (bb - 128) + 128 + brightnessVal));
-
-            pixels.push([rr, gg, bb]);
-          }
-        }
-
-        // 4. Quantize to yarn palette
-        const { centroids, assignments } = quantizePixels(pixels, maxColors);
-        const grid = Array.from({ length: targetH }, () => Array(targetW).fill(0));
-
-        if (dither === 'floyd') {
-          // Floyd-Steinberg error diffusion onto quantized centroids
-          const buf = pixels.map(p => p.slice());
           for (let r = 0; r < targetH; r++) {
             for (let c = 0; c < targetW; c++) {
-              const i = r * targetW + c;
-              const oldP = buf[i];
-              let bestC = 0;
-              let bestD = Infinity;
-              for (let k = 0; k < centroids.length; k++) {
-                const d = colorDistSq(oldP, centroids[k]);
-                if (d < bestD) {
-                  bestD = d;
-                  bestC = k;
+              let rr = 0, gg = 0, bb = 0;
+
+              if (sampling === 'center') {
+                const px = Math.min(cropW - 1, Math.floor(((c + 0.5) / targetW) * cropW));
+                const py = Math.min(cropH - 1, Math.floor(((r + 0.5) / targetH) * cropH));
+                const idx = (py * cropW + px) * 4;
+                rr = srcData[idx];
+                gg = srcData[idx + 1];
+                bb = srcData[idx + 2];
+              } else {
+                // Area average
+                const x0 = Math.floor((c / targetW) * cropW);
+                const x1 = Math.max(x0 + 1, Math.floor(((c + 1) / targetW) * cropW));
+                const y0 = Math.floor((r / targetH) * cropH);
+                const y1 = Math.max(y0 + 1, Math.floor(((r + 1) / targetH) * cropH));
+                let count = 0;
+                for (let py = y0; py < y1 && py < cropH; py++) {
+                  for (let px = x0; px < x1 && px < cropW; px++) {
+                    const idx = (py * cropW + px) * 4;
+                    rr += srcData[idx];
+                    gg += srcData[idx + 1];
+                    bb += srcData[idx + 2];
+                    count++;
+                  }
+                }
+                if (count > 0) {
+                  rr /= count;
+                  gg /= count;
+                  bb /= count;
                 }
               }
-              grid[r][c] = bestC;
-              const newP = centroids[bestC];
-              const errR = oldP[0] - newP[0];
-              const errG = oldP[1] - newP[1];
-              const errB = oldP[2] - newP[2];
 
-              const distribute = (nc, nr, weight) => {
-                if (nc >= 0 && nc < targetW && nr >= 0 && nr < targetH) {
-                  const ni = nr * targetW + nc;
-                  buf[ni][0] += errR * weight;
-                  buf[ni][1] += errG * weight;
-                  buf[ni][2] += errB * weight;
-                }
-              };
-              distribute(c + 1, r, 7 / 16);
-              distribute(c - 1, r + 1, 3 / 16);
-              distribute(c, r + 1, 5 / 16);
-              distribute(c + 1, r + 1, 1 / 16);
+              // Apply brightness & contrast adjustments
+              rr = Math.max(0, Math.min(255, contrastFactor * (rr - 128) + 128 + brightnessVal));
+              gg = Math.max(0, Math.min(255, contrastFactor * (gg - 128) + 128 + brightnessVal));
+              bb = Math.max(0, Math.min(255, contrastFactor * (bb - 128) + 128 + brightnessVal));
+
+              pixels.push([rr, gg, bb]);
             }
           }
-        } else {
+
+          // 4. Quantize to yarn palette
+          const { centroids, assignments } = quantizePixels(pixels, maxColors);
+          const grid = Array.from({ length: targetH }, () => Array(targetW).fill(0));
+
+          if (dither === 'floyd') {
+            // Floyd-Steinberg error diffusion onto quantized centroids
+            const buf = pixels.map(p => p.slice());
+            for (let r = 0; r < targetH; r++) {
+              for (let c = 0; c < targetW; c++) {
+                const i = r * targetW + c;
+                const oldP = buf[i];
+                let bestC = 0;
+                let bestD = Infinity;
+                for (let k = 0; k < centroids.length; k++) {
+                  const d = colorDistSq(oldP, centroids[k]);
+                  if (d < bestD) {
+                    bestD = d;
+                    bestC = k;
+                  }
+                }
+                grid[r][c] = bestC;
+                const newP = centroids[bestC];
+                const errR = oldP[0] - newP[0];
+                const errG = oldP[1] - newP[1];
+                const errB = oldP[2] - newP[2];
+
+                const distribute = (nc, nr, weight) => {
+                  if (nc >= 0 && nc < targetW && nr >= 0 && nr < targetH) {
+                    const ni = nr * targetW + nc;
+                    buf[ni][0] += errR * weight;
+                    buf[ni][1] += errG * weight;
+                    buf[ni][2] += errB * weight;
+                  }
+                };
+                distribute(c + 1, r, 7 / 16);
+                distribute(c - 1, r + 1, 3 / 16);
+                distribute(c, r + 1, 5 / 16);
+                distribute(c + 1, r + 1, 1 / 16);
+              }
+            }
+          } else {
+            for (let r = 0; r < targetH; r++) {
+              for (let c = 0; c < targetW; c++) {
+                grid[r][c] = assignments[r * targetW + c];
+              }
+            }
+          }
+
+          const palette = centroids.map((c, idx) => ({
+            name: idx === 0 ? 'MC' : `CC${idx}`,
+            hex: rgbToHex(c[0], c[1], c[2]),
+            pattern: 'solid',
+            patternHex: '#262320',
+          }));
+
+          importState.parsedGrid = grid;
+          importState.parsedPalette = palette;
+
+          // 5. Render live square-tile preview canvas
+          const cellPx = Math.max(4, Math.min(18, Math.floor(320 / Math.max(targetW, targetH))));
+          importPreviewCanvas.width = targetW * cellPx;
+          importPreviewCanvas.height = targetH * cellPx;
+          const pCtx = importPreviewCanvas.getContext('2d');
+
           for (let r = 0; r < targetH; r++) {
             for (let c = 0; c < targetW; c++) {
-              grid[r][c] = assignments[r * targetW + c];
+              pCtx.fillStyle = palette[grid[r][c]].hex;
+              pCtx.fillRect(c * cellPx, r * cellPx, cellPx, cellPx);
             }
           }
-        }
-
-        const palette = centroids.map((c, idx) => ({
-          name: idx === 0 ? 'MC' : `CC${idx}`,
-          hex: rgbToHex(c[0], c[1], c[2]),
-          pattern: 'solid',
-          patternHex: '#262320',
-        }));
-
-        importState.parsedGrid = grid;
-        importState.parsedPalette = palette;
-
-        // 5. Render live square-tile preview canvas
-        const cellPx = Math.max(4, Math.min(18, Math.floor(320 / Math.max(targetW, targetH))));
-        importPreviewCanvas.width = targetW * cellPx;
-        importPreviewCanvas.height = targetH * cellPx;
-        const pCtx = importPreviewCanvas.getContext('2d');
-
-        for (let r = 0; r < targetH; r++) {
-          for (let c = 0; c < targetW; c++) {
-            pCtx.fillStyle = palette[grid[r][c]].hex;
-            pCtx.fillRect(c * cellPx, r * cellPx, cellPx, cellPx);
+          if (cellPx >= 6) {
+            pCtx.strokeStyle = 'rgba(0,0,0,0.12)';
+            pCtx.lineWidth = 1;
+            for (let c = 0; c <= targetW; c++) {
+              pCtx.beginPath();
+              pCtx.moveTo(c * cellPx + 0.5, 0);
+              pCtx.lineTo(c * cellPx + 0.5, targetH * cellPx);
+              pCtx.stroke();
+            }
+            for (let r = 0; r <= targetH; r++) {
+              pCtx.beginPath();
+              pCtx.moveTo(0, r * cellPx + 0.5);
+              pCtx.lineTo(targetW * cellPx, r * cellPx + 0.5);
+              pCtx.stroke();
+            }
           }
-        }
-        if (cellPx >= 6) {
-          pCtx.strokeStyle = 'rgba(0,0,0,0.12)';
-          pCtx.lineWidth = 1;
-          for (let c = 0; c <= targetW; c++) {
-            pCtx.beginPath();
-            pCtx.moveTo(c * cellPx + 0.5, 0);
-            pCtx.lineTo(c * cellPx + 0.5, targetH * cellPx);
-            pCtx.stroke();
-          }
-          for (let r = 0; r <= targetH; r++) {
-            pCtx.beginPath();
-            pCtx.moveTo(0, r * cellPx + 0.5);
-            pCtx.lineTo(targetW * cellPx, r * cellPx + 0.5);
-            pCtx.stroke();
-          }
-        }
 
-        // 6. Render extracted palette swatches
-        const palEl = document.getElementById('importExtractedPalette');
-        palEl.innerHTML = '';
-        palette.forEach(sw => {
-          const pill = document.createElement('div');
-          pill.className = 'flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-yarn-border text-[11px] font-mono';
-          pill.innerHTML = `<span class="w-3.5 h-3.5 rounded border border-black/15" style="background:${sw.hex}"></span><span>${sw.name} ${sw.hex}</span>`;
-          palEl.appendChild(pill);
-        });
+          // 6. Render extracted palette swatches
+          const palEl = document.getElementById('importExtractedPalette');
+          palEl.innerHTML = '';
+          palette.forEach(sw => {
+            const pill = document.createElement('div');
+            pill.className = 'flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-yarn-border text-[11px] font-mono';
+            pill.innerHTML = `<span class="w-3.5 h-3.5 rounded border border-black/15" style="background:${sw.hex}"></span><span>${sw.name} ${sw.hex}</span>`;
+            palEl.appendChild(pill);
+          });
+        } catch (err) {
+          console.error('Preview parsing error:', err);
+          showToast('Error generating preview: ' + (err && err.message ? err.message : 'Unknown error'), 'error');
+        }
       }
 
       // Wire up real-time import slider listeners
